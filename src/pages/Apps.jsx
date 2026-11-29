@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 
+import { DownloadBlock } from "../components/AppDownload.jsx";
 import { appIcons } from "../lib/appAssets.js";
 import { appItems } from "../data/portfolio.js";
 
@@ -10,41 +11,54 @@ const StagePill = ({ stage }) =>
     </span>
   ) : null;
 
+// One full-width bar per app: details on the left, the download on the right. The app name is
+// a stretched link, so a click anywhere on the card opens the details page; the download column
+// sits above that link so its button and "how to open" steps stay usable.
 const AppCard = ({ app }) => (
-  <Link
-    to={`/apps/${app.slug}`}
+  <article
     id={app.slug}
-    className="reveal site-anchor group flex h-full flex-col rounded-[1.75rem] border border-blue-100 bg-white/[0.75] p-6 shadow-[0_24px_70px_-52px_rgba(0,114,255,0.8)] transition duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_28px_70px_-44px_rgba(0,114,255,0.9)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 sm:p-7"
+    className="reveal site-anchor group relative grid gap-6 rounded-[1.75rem] border border-blue-100 bg-white/[0.75] p-6 shadow-[0_24px_70px_-52px_rgba(0,114,255,0.8)] transition duration-200 hover:border-blue-200 hover:shadow-[0_28px_70px_-44px_rgba(0,114,255,0.9)] sm:p-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center lg:gap-12"
   >
-    <div className="flex items-center gap-4">
-      {appIcons[app.slug] ? (
-        <img
-          src={appIcons[app.slug]}
-          alt=""
-          width="256"
-          height="256"
-          className="h-16 w-16 shrink-0 rounded-[1rem] shadow-[0_18px_36px_-20px_rgba(15,23,42,0.7)]"
-        />
-      ) : null}
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-        <h2 className="font-poppins text-2xl font-semibold tracking-tight text-slate-950">{app.name}</h2>
-        <StagePill stage={app.stage} />
+    <div className="min-w-0">
+      <div className="flex items-center gap-4">
+        {appIcons[app.slug] ? (
+          <img
+            src={appIcons[app.slug]}
+            alt=""
+            width="256"
+            height="256"
+            className="h-16 w-16 shrink-0 rounded-[1rem] shadow-[0_18px_36px_-20px_rgba(15,23,42,0.7)] sm:h-20 sm:w-20 sm:rounded-[1.25rem]"
+          />
+        ) : null}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 className="font-poppins text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
+            <Link
+              to={`/apps/${app.slug}`}
+              className="after:absolute after:inset-0 after:rounded-[1.75rem] after:content-[''] focus-visible:outline-none focus-visible:after:ring-4 focus-visible:after:ring-blue-300"
+            >
+              {app.name}
+            </Link>
+          </h2>
+          <StagePill stage={app.stage} />
+        </div>
       </div>
+      {app.tagline ? (
+        <p className="mt-4 font-poppins text-base font-medium text-slate-700 sm:text-lg">{app.tagline}</p>
+      ) : null}
+      <p className="mt-2 max-w-2xl text-[0.95rem] leading-7 text-slate-600">{app.description}</p>
+      <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        {app.platform ? <span className="text-slate-400">{app.platform}</span> : null}
+        <span className="font-poppins font-semibold text-blue-600 group-hover:text-blue-700" aria-hidden="true">
+          Screenshots and details{" "}
+          <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">→</span>
+        </span>
+      </p>
     </div>
-    {app.tagline ? (
-      <p className="mt-4 font-poppins text-base font-medium text-slate-700">{app.tagline}</p>
-    ) : null}
-    <p className="mt-2 line-clamp-3 text-[0.95rem] leading-7 text-slate-600">{app.description}</p>
-    <p className="mt-4 text-sm text-slate-400">
-      {[app.platform, `v${app.version}`].filter(Boolean).join(" · ")}
-    </p>
-    <span className="mt-auto pt-5 font-poppins text-sm font-semibold text-blue-600 group-hover:text-blue-700">
-      View details{" "}
-      <span className="inline-block transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">
-        →
-      </span>
-    </span>
-  </Link>
+
+    <div className="relative z-10 w-full sm:max-w-xs lg:max-w-none">
+      <DownloadBlock app={app} />
+    </div>
+  </article>
 );
 
 export const Apps = () => {
@@ -59,14 +73,10 @@ export const Apps = () => {
         </p>
       </header>
 
-      <div className="mb-16 grid gap-6 sm:grid-cols-2">
+      <div className="mb-16 grid gap-6">
         {appItems.map((app) => (
           <AppCard key={app.slug} app={app} />
         ))}
-        <div className="reveal flex h-full min-h-[14rem] flex-col items-center justify-center rounded-[1.75rem] border-2 border-dashed border-blue-200 bg-white/40 p-6 text-center">
-          <p className="font-poppins text-lg font-semibold text-slate-700">More apps on the way</p>
-          <p className="mt-1 text-sm text-slate-400">New tools will show up here.</p>
-        </div>
       </div>
     </section>
   );
