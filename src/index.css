@@ -404,6 +404,14 @@ body {
   }
 }
 
+/* Five nav items don't fit beside the logo on the narrowest phones:
+   show the resume button as its icon (its aria-label still names it). */
+@media (max-width: 359px) {
+  .resume-download__label {
+    display: none;
+  }
+}
+
 @keyframes resume-button-reveal {
   from { opacity: 0; }
   to { opacity: 1; }

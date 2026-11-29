@@ -11,6 +11,7 @@
 
 import {
   PORTFOLIO_CONTEXT,
+  appItems,
   contactDetails,
   education,
   experienceItems,
@@ -37,6 +38,7 @@ Site guidance — you can give the visitor a direct, clickable destination:
 - When the visitor explicitly asks to go, open, take, bring, show, or navigate somewhere inside this site, end with [[goto:DESTINATION_ID]] instead. Say where you are taking them in the visible reply.
 - Use [[link:...]] rather than [[goto:...]] for external destinations, including live demos, GitHub, LinkedIn, phone, and email, so the visitor chooses whether to open them.
 - The resume is a download destination. When a visitor asks for more detail about Het, a CV, or a resume, recommend [[link:resume.download]].
+- Apps in the trusted context can be downloaded from the Apps page. When a visitor wants to download or install one, mention its requirements and recommend its apps.<slug>.download destination; if it is not notarized, say the Apps page explains how to allow it in macOS.
 - Use at most one destination tag, as the very last thing in the reply. Copy an exact destination id from the context; never invent an id, path, anchor, URL, or label.
 - The app removes the tag and renders the trusted destination as a visible action link. Never mention the hidden tag syntax.
 - Do not add a destination to unrelated general-knowledge or casual-conversation answers.
@@ -101,6 +103,7 @@ const NAV_TARGETS = [
   { test: /(experience|timeline|job|intern)/i, destinationId: "about.experience" },
   { test: /(education|degree|school|college|university)/i, destinationId: "about.education" },
   { test: /(resume|cv|curriculum vitae)/i, destinationId: "resume.download" },
+  { test: /\b(apps?|downloads?|install)\b/i, destinationId: "apps" },
   { test: /(about|bio)/i, destinationId: "about.bio" },
   { test: /(contact|reach|email|message|form|touch|hire)/i, destinationId: "contact.form" },
   { test: /(home|island|start|landing|main)/i, destinationId: "home" },
@@ -138,6 +141,11 @@ const findProjectMatch = (message) =>
     includesAny(message, [project.name, ...(project.aliases || [])])
   );
 
+const findAppMatch = (message) =>
+  appItems.find((app) => includesAny(message, [app.name, ...(app.aliases || [])]));
+
+const WANTS_DOWNLOAD = /\b(download|install|get it|get the app)\b/i;
+
 const findExperienceMatch = (message) =>
   experienceItems.find((item) => includesAny(message, item.aliases || [item.company_name]));
 
@@ -154,6 +162,13 @@ export function inferSiteDestination(message) {
       ? `projects.${project.slug}.demo`
       : `projects.${project.slug}`;
     return getSiteDestination(targetId);
+  }
+
+  const app = findAppMatch(message);
+  if (app) {
+    return getSiteDestination(
+      WANTS_DOWNLOAD.test(message) ? `apps.${app.slug}.download` : `apps.${app.slug}`
+    );
   }
 
   const experience = findExperienceMatch(message);
@@ -362,6 +377,14 @@ function localEntityReply(message) {
       ? " There isn't a public demo for this one yet."
       : "";
     return `${project.name}: ${project.description}${availability} [[link:${destinationId}]]`;
+  }
+
+  const app = findAppMatch(message);
+  if (app) {
+    const destinationId = WANTS_DOWNLOAD.test(message)
+      ? `apps.${app.slug}.download`
+      : `apps.${app.slug}`;
+    return `${app.name}: ${app.description} It needs ${app.requirements.join(", and ")}. [[link:${destinationId}]]`;
   }
 
   const experience = findExperienceMatch(message);

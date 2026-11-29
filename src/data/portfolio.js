@@ -251,6 +251,115 @@ export const projectItems = [
   },
 ];
 
+// Apps visitors can download. While an app's download is not Apple-notarized,
+// the Apps page explains how to allow it in macOS the first time it opens;
+// set `notarized: true` once the download is notarized and stapled.
+export const appItems = [
+  {
+    slug: "lidglow",
+    aliases: [
+      "lidglow",
+      "lid glow",
+      "lit glow",
+      "logo light",
+      "macbook logo",
+      "glowing logo",
+      "menu bar app",
+    ],
+    name: "LidGlow",
+    stage: "Alpha",
+    tagline: "Your MacBook Pro's glowing logo, as a status light.",
+    description:
+      "A menu bar app that lights the logo on the back of your MacBook Pro, and signals when Claude Code or Codex is working, done, or needs you.",
+    features: [
+      "Steady, breathing, pulse, and heartbeat effects with adjustable brightness and speed.",
+      "Live signals for Claude Code and Codex: Working, Finished, Needs you, Error, and Idle.",
+      "A focus timer, battery indicator, Morse messages, and custom light patterns.",
+      "Updates itself: one click installs a new version, checked against my signing key first.",
+      "Send Feedback opens a ready-made GitHub issue, so reporting a bug takes seconds.",
+      "No account, server, or telemetry. Quitting restores normal lighting.",
+    ],
+    requirements: [
+      "macOS 15 or later on Apple silicon",
+      "a MacBook Pro with PROLED XDR Display for the logo light (other Macs show a preview)",
+    ],
+    compatibility: "macOS 15+ on Apple silicon · Logo light on MacBook Pro with PROLED XDR Display",
+    version: "0.2.0",
+    license: "MIT",
+    notarized: false,
+    download: {
+      href: "/downloads/LidGlow-0.2.0-macOS-arm64.dmg",
+      fileName: "LidGlow-0.2.0-macOS-arm64.dmg",
+      size: "1.8 MB",
+      hint: "Open it and drag LidGlow into Applications.",
+    },
+    sourceLink: "https://github.com/hetptl1433/LidGlow",
+    platform: "macOS 15+ · Apple silicon",
+    screenshots: [
+      {
+        src: "/screenshots/lidglow/main-window.jpg",
+        alt: "The LidGlow window with Steady selected: a live preview of the glowing logo, a brightness slider at 100%, and brightness presets.",
+        caption: "Pick a light mode and watch it play on the logo.",
+        width: 2080,
+        height: 1435,
+      },
+      {
+        src: "/screenshots/lidglow/send-feedback.jpg",
+        alt: "The Send Feedback window with three choices: Report a problem, Suggest an idea, and Contact Het.",
+        caption: "Send Feedback opens a draft you review before anything is sent.",
+        width: 800,
+        height: 760,
+      },
+    ],
+    details: [
+      {
+        title: "Agent signals",
+        items: [
+          "Claude Code and Codex each get their own light for Working, Finished, Needs you, Error, and Idle.",
+          "A three-step guide adds the hooks for you and keeps your other settings. Codex asks you to trust them once in /hooks.",
+          "With several tasks running, prefer Claude, Codex, or the latest activity, alternate between them, or blink the number of tasks at work.",
+        ],
+      },
+      {
+        title: "Light effects",
+        items: [
+          "Steady, breathing, pulse, and heartbeat, with brightness, speed, and a resting glow.",
+          "A focus timer with a finish signal, and a battery indicator with a charging rhythm.",
+          "Morse messages and custom patterns such as 100:0.3, 0:0.2, 50:1.",
+        ],
+      },
+      {
+        title: "Private by design",
+        items: [
+          "No account, server, or telemetry. The only network request is a once-a-day update check, which you can turn off.",
+          "Signals keep only the source, a hashed session ID, the state, and a timestamp. LidGlow never stores prompts, code, or file paths.",
+        ],
+      },
+      {
+        title: "Good to know",
+        items: [
+          "LidGlow is an alpha. It uses private macOS interfaces, so a macOS update can break it.",
+          "The logo is one white light, so there are no colors. macOS powers it off while the lid is closed.",
+          "Switch LidGlow Off, or choose Quit LidGlow in the menu bar, to hand the logo back to macOS.",
+        ],
+      },
+    ],
+    releaseNotes: [
+      "LidGlow now updates itself. It checks once a day and installs a new version with one click, only after checking its signature.",
+      "Check for Updates, Later, and Skip This Version, plus a setting to turn automatic checks off.",
+      "Send Feedback opens a prefilled GitHub issue or the contact page. Nothing is sent automatically.",
+      "Fixes the light sometimes staying off after you close and reopen the lid. LidGlow now waits for the logo and reconnects on its own.",
+      "Turning LidGlow Off stops every animation, including the menu bar preview.",
+    ],
+    installSteps: [
+      "Download the DMG and open it.",
+      "Drag LidGlow into your Applications folder.",
+      "Open LidGlow. It lives in the menu bar, and closing its window keeps it running.",
+      "To connect an agent, choose Agent signal → Set up and follow the guide.",
+    ],
+  },
+];
+
 export const highlights = [
   "Won the MACIA Hackathon after designing, building, and presenting a blockchain-based payment processing prototype for secure transaction handling and transparent verification.",
   "CryptexLLM research manuscript in preparation on an LLM-powered time-series forecasting pipeline using OHLCV market data, RevIN normalization, and robustness evaluation across multiple training windows.",
@@ -295,6 +404,7 @@ const coreDestinations = [
   { id: "about.highlights", href: "/about#highlights", label: "View focus and highlights", kind: "internal" },
   { id: "projects", href: "/projects", label: "Open the Projects page", kind: "internal" },
   { id: "projects.all", href: "/projects#projects", label: "Explore all projects", kind: "internal" },
+  { id: "apps", href: "/apps", label: "Open the Apps page", kind: "internal" },
   { id: "contact", href: "/contact", label: "Open the Contact page", kind: "internal" },
   { id: "contact.options", href: "/contact#contact-options", label: "View contact options", kind: "internal" },
   { id: "contact.form", href: "/contact#contact-form", label: "Send Het a message", kind: "internal" },
@@ -342,6 +452,22 @@ const entityDestinations = [
       label: `Open ${project.name} live demo`,
       kind: "external",
     })),
+  ...appItems.flatMap((app) => [
+    { id: `apps.${app.slug}`, href: `/apps/${app.slug}`, label: `View ${app.name}`, kind: "internal" },
+    {
+      id: `apps.${app.slug}.download`,
+      href: app.download.href,
+      label: `Download ${app.name} (${app.download.size})`,
+      kind: "download",
+      fileName: app.download.fileName,
+    },
+    {
+      id: `apps.${app.slug}.source`,
+      href: app.sourceLink,
+      label: `Open ${app.name} on GitHub`,
+      kind: "external",
+    },
+  ]),
   ...socialProfiles
     .filter((item) => item.link.startsWith("http"))
     .map((item) => ({
@@ -362,6 +488,8 @@ export const siteGuide = {
     { path: "/", purpose: "Interactive 3D home and four-stage introduction" },
     { path: "/about", purpose: "Biography, education, full skill set, and experience timeline" },
     { path: "/projects", purpose: "Project summaries and available live demos" },
+    { path: "/apps", purpose: "Apps Het has built, as cards that open a details page" },
+    { path: "/apps/lidglow", purpose: "LidGlow details, screenshots, install steps and DMG download" },
     { path: "/contact", purpose: "Contact form" },
   ],
   destinations: siteDestinations,
@@ -385,6 +513,7 @@ export const portfolioKnowledge = {
   skillCategories,
   experience: experienceItems,
   projects: projectItems,
+  apps: appItems,
   highlights,
   contact: contactDetails,
   resume: resumeDetails,

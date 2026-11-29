@@ -7,6 +7,7 @@ import { resumeDetails } from "../data/portfolio.js";
 const links = [
   { to: "/about", label: "About" },
   { to: "/projects", label: "Projects" },
+  { to: "/apps", label: "Apps" },
   { to: "/contact", label: "Contact" },
 ];
 

@@ -1,0 +1,15 @@
+{
+  "build" : 6,
+  "length" : 1751616,
+  "minimumSystemVersion" : "15.0",
+  "notes" : [
+    "LidGlow now updates itself: it checks once a day and installs a signed update with one click.",
+    "Send Feedback… opens a prefilled GitHub issue or the contact page. Nothing is sent automatically.",
+    "Includes the 0.1.2 fix for the light staying off after you close and reopen the lid."
+  ],
+  "published" : "2026-11-29",
+  "sha256" : "534c01a2a286d367ead0e8ed2efefd91e3e93536ea0d1487f8e0814c87e65900",
+  "signature" : "jib+iewj6zOwlugyOI5D1cUNk7UtubqPTnW79kwFYBl6dNeR4vfBX+u/5hkxxF6ZA4YGcnAoz4fbFQrlO8w6DQ==",
+  "url" : "https://folio-pearl-delta.vercel.app/downloads/LidGlow-0.2.0-macOS-arm64.dmg",
+  "version" : "0.2.0"
+}

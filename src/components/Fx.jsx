@@ -23,9 +23,21 @@ export const Fx = () => {
         },
         { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
       );
-      if (reduce) reveals.forEach((el) => el.classList.add("in"));
-      else reveals.forEach((el) => io.observe(el));
-      cleanups.push(() => io.disconnect());
+      const arm = (elements) => {
+        if (reduce) elements.forEach((el) => el.classList.add("in"));
+        else elements.forEach((el) => io.observe(el));
+      };
+      arm(reveals);
+      // Pages load lazily, so on a direct visit or refresh their .reveal
+      // elements can arrive after this runs. Arm those as they appear.
+      const mo = new MutationObserver(() => {
+        arm(document.querySelectorAll(".reveal:not(.in)"));
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+      cleanups.push(() => {
+        io.disconnect();
+        mo.disconnect();
+      });
 
       if (enablePlayfulMotion && fine && !reduce) document.querySelectorAll(".magnetic").forEach((el) => {
         const move = (e) => {

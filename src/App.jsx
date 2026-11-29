@@ -20,6 +20,12 @@ const About = lazy(() =>
 const Projects = lazy(() =>
   import("./pages/Projects").then((module) => ({ default: module.Projects }))
 );
+const Apps = lazy(() =>
+  import("./pages/Apps").then((module) => ({ default: module.Apps }))
+);
+const AppDetail = lazy(() =>
+  import("./pages/AppDetail").then((module) => ({ default: module.AppDetail }))
+);
 const Contact = lazy(() =>
   import("./pages/Contact").then((module) => ({ default: module.Contact }))
 );
@@ -132,6 +138,8 @@ const SiteContent = () => {
           />
           <Route path="/about" element={<About />} />
           <Route path="/projects" element={<Projects />} />
+          <Route path="/apps" element={<Apps />} />
+          <Route path="/apps/:slug" element={<AppDetail />} />
           <Route path="/contact" element={<Contact />} />
         </Routes>
       </Suspense>
