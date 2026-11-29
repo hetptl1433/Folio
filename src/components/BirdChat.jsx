@@ -12,7 +12,7 @@ const resumeDestination = getSiteDestination("resume.download");
 
 const GREETING = {
   role: "assistant",
-  content: "Hey! I'm Sushi 🐦 Het's bird. Ask me about his work, or get the full story in his resume.",
+  content: "Hey! I'm Sushi 🐦 Het's bird. Ask me about his work and apps, or get the full story in his resume.",
   ...(resumeDestination
     ? {
         action: {

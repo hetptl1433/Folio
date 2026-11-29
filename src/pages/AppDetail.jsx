@@ -159,7 +159,7 @@ export const AppDetail = () => {
           </ol>
           {app.notarized ? null : (
             <div className="max-w-xl">
-              <FirstOpenSteps name={app.name} />
+              <FirstOpenSteps app={app} />
             </div>
           )}
         </section>

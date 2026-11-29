@@ -1,5 +1,6 @@
 import { download, logo, web, ILTECH } from "../assets/images";
 import {
+  car,
   contact,
   estate,
   express,
@@ -105,6 +106,7 @@ export const socialLinks = socialProfiles.map((profileLink) => ({
 }));
 
 const projectPresentation = {
+  "SPARC — Smart EV Charging": { iconUrl: car, theme: "btn-back-orange" },
   "AI-Powered Analytics Dashboard": { iconUrl: summiz, theme: "btn-back-blue" },
   CryptexLLM: { iconUrl: pricewise, theme: "btn-back-green" },
   "Credit Card Fraud Detection Using Transformer": {

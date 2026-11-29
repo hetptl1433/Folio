@@ -1,19 +1,20 @@
 import { fileType } from "../lib/appAssets.js";
 
 // macOS blocks the first open of a download that Apple has not notarized.
-// These steps match what macOS 15 and later show.
-export const FirstOpenSteps = ({ name }) => (
+// The steps live in the app's data (firstOpenSteps) so Sushi gives the same ones.
+export const FirstOpenSteps = ({ app }) =>
+  app.firstOpenSteps?.length ? (
   <details className="mt-3 rounded-2xl border border-amber-200/80 bg-amber-50/70 px-4 py-3 text-left text-xs leading-5 text-amber-900">
     <summary className="cursor-pointer select-none font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
       Not notarized yet: how to open it
     </summary>
     <ol className="mt-2 list-decimal space-y-1 pl-4">
-      <li>Open {name} from Applications. When macOS says it can&apos;t verify it, click Done.</li>
-      <li>Go to System Settings → Privacy &amp; Security and scroll down.</li>
-      <li>Click Open Anyway next to {name} and confirm. You only do this once.</li>
+      {app.firstOpenSteps.map((step) => (
+        <li key={step}>{step}</li>
+      ))}
     </ol>
   </details>
-);
+  ) : null;
 
 export const NotarizedNote = () => (
   <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
@@ -45,7 +46,7 @@ export const DownloadBlock = ({ app }) => {
         Version {app.version} · {fileType(download.fileName)} · {download.size}
       </p>
       <p className="mt-1 text-xs text-slate-500">{download.hint}</p>
-      {app.notarized ? <NotarizedNote /> : <FirstOpenSteps name={app.name} />}
+      {app.notarized ? <NotarizedNote /> : <FirstOpenSteps app={app} />}
     </div>
   );
 };

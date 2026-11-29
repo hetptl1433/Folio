@@ -204,6 +204,23 @@ export const experienceItems = [
 
 export const projectItems = [
   {
+    slug: "sparc",
+    aliases: [
+      "sparc",
+      "spark",
+      "smart charging",
+      "ev charging",
+      "tesla charging",
+      "comed hourly pricing",
+      "night shift",
+      "raspberry pi",
+    ],
+    name: "SPARC — Smart EV Charging",
+    description:
+      "A Raspberry Pi smart-charging system that charges an EV in the cheapest hours of ComEd's hourly-pricing plan and still has it ready by morning. Backtested on 554 real nights of Chicago prices, it cut a typical driver's yearly charging cost by 54% ($658 to $303) and captured 90–94% of the savings of perfect hindsight. It also benchmarks AI price forecasters such as TimesFM and Chronos-2, and a companion app syncs with Apple Calendar, pairs with the Pi, and links the Tesla.",
+    link: null,
+  },
+  {
     slug: "web-analytics-tool",
     aliases: ["analytics tool", "analytics dashboard", "warranty forecasting", "warranty analytics", "lab analytics"],
     name: "AI-Powered Analytics Dashboard",
@@ -287,6 +304,16 @@ export const appItems = [
     version: "0.2.0",
     license: "MIT",
     notarized: false,
+    // Shown on the site and used by Sushi while the download is not notarized.
+    firstOpenSteps: [
+      "Open LidGlow from Applications. When macOS says it can't verify it, click Done.",
+      "Go to System Settings → Privacy & Security and scroll down.",
+      "Click Open Anyway next to LidGlow and confirm. You only do this once.",
+    ],
+    updatesNote:
+      "LidGlow checks for updates once a day and installs a signed update with one click. Automatic checks can be turned off, and Check for Updates… works anytime.",
+    feedbackNote:
+      "In LidGlow, choose Send Feedback… (in the Help menu, the window footer, or the menu bar) to open a prefilled GitHub issue or Het's contact page. Nothing is sent automatically.",
     download: {
       href: "/downloads/LidGlow-0.2.0-macOS-arm64.dmg",
       fileName: "LidGlow-0.2.0-macOS-arm64.dmg",

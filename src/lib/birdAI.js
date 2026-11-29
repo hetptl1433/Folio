@@ -38,10 +38,16 @@ Site guidance — you can give the visitor a direct, clickable destination:
 - When the visitor explicitly asks to go, open, take, bring, show, or navigate somewhere inside this site, end with [[goto:DESTINATION_ID]] instead. Say where you are taking them in the visible reply.
 - Use [[link:...]] rather than [[goto:...]] for external destinations, including live demos, GitHub, LinkedIn, phone, and email, so the visitor chooses whether to open them.
 - The resume is a download destination. When a visitor asks for more detail about Het, a CV, or a resume, recommend [[link:resume.download]].
-- Apps in the trusted context can be downloaded from the Apps page. When a visitor wants to download or install one, mention its requirements and recommend its apps.<slug>.download destination; if it is not notarized, say the Apps page explains how to allow it in macOS.
 - Use at most one destination tag, as the very last thing in the reply. Copy an exact destination id from the context; never invent an id, path, anchor, URL, or label.
 - The app removes the tag and renders the trusted destination as a visible action link. Never mention the hidden tag syntax.
 - Do not add a destination to unrelated general-knowledge or casual-conversation answers.
+
+Apps and downloads:
+- Het's downloadable apps are listed under apps in the trusted context and on the Apps page; they are free. Answer questions about downloading, installing, opening, compatibility, safety, privacy, updates, feedback, or bugs from that app's own fields: requirements, platform, installSteps, firstOpenSteps, notarized, updatesNote, feedbackNote, details, releaseNotes, version, and download.
+- When a visitor wants to download or install an app, give its install steps briefly, mention its requirements, and end with [[link:apps.<slug>.download]].
+- If notarized is false, say so plainly when it matters (installing, opening, a macOS warning that it can't be verified, or whether it is safe), and give its firstOpenSteps. Never say an app is notarized, approved, or reviewed by Apple unless notarized is true.
+- Only claim the platforms and Macs its requirements list. Never offer a Windows, Linux, iPhone, iPad, Android, or Intel Mac version that is not listed. If you cannot tell whether a specific Mac qualifies, restate the requirement instead of guessing.
+- For bugs or feedback, describe its feedbackNote and end with [[link:apps.<slug>.source]]. For updates, use its updatesNote.
 
 Rules for personal and portfolio questions:
 - The trusted portfolio context below is the source of truth for claims about Het and this site.
@@ -145,6 +151,130 @@ const findAppMatch = (message) =>
   appItems.find((app) => includesAny(message, [app.name, ...(app.aliases || [])]));
 
 const WANTS_DOWNLOAD = /\b(download|install|get it|get the app)\b/i;
+
+/* ---- Apps: downloads, installs, and support --------------------------------
+ * Visitors arriving from a launch post mostly ask the same handful of
+ * questions. These answers are built from the app's own data, so they cannot
+ * drift from the Apps page or invent a platform the app does not support.
+ * --------------------------------------------------------------------------- */
+const APP_CATALOG_QUERY =
+  /\b(?:what|which|any)\b[^?.!]{0,30}\b(?:apps?|downloads?|downloadable)\b|\b(?:can|could|may)\s+i\s+download\b|\bdownloadable\b|\b(?:het(?:'s)?|his)\s+apps?\b|\bapps?\b[^?.!]{0,40}\b(?:het|he)\b[^?.!]{0,20}\b(?:built|made|created|has|have|offers?|shipped)\b/i;
+const APP_OTHER_PLATFORM = /\b(windows|linux|iphone|ipad|android|chromebook|chrome\s?os|pc)\b/i;
+const APP_INTEL_MAC = /\bintel\b/i;
+const APP_OPEN_TROUBLE =
+  /\b(?:can'?t|cannot|won'?t|unable\s+to|doesn'?t|does\s+not|not\s+able\s+to|couldn'?t)\s+(?:be\s+)?(?:open|opened|launch|start|run)\b|\bcould(?:\s+not|n'?t)\s+(?:be\s+)?verif|\bnot\s+verified\b|\bunidentified\s+developer\b|\bdamaged\b|\bgatekeeper\b|\bopen\s+anyway\b|\bnotari[sz]\w*|\bblocked\b|\b(?:security|macos|apple)\s+warning\b|\bwarning\b(?=[^?.!]{0,40}\b(?:open\w*|install\w*|verif\w*|malware|apple|macos|security)\b)|\bmove\s+(?:it\s+)?to\s+(?:the\s+)?trash\b/i;
+const APP_SAFETY = /\b(?:safe|safety|trust(?:ed|worthy)?|virus|malware|legit(?:imate)?|spyware|secure)\b/i;
+const APP_COMPATIBILITY =
+  /\b(?:work|works|run|runs|support(?:s|ed)?|compatible|compatibility)\b[^?!]{0,40}\b(?:mac(?:book)?|imac|mac\s?(?:mini|studio|pro)|m[1-9]|apple\s+silicon|macos|sequoia|sonoma|ventura|tahoe|my\s+(?:mac|laptop|computer|machine))\b|\brequirements?\b|\b(?:which|what)\s+macs?\b|\bsystem\s+req/i;
+const APP_UPDATES = /\bupdat(?:e|es|ed|ing)\b|\bnew\s+version\b|\bupgrad(?:e|es|ing)\b/i;
+const APP_FEEDBACK = /\b(?:feedback|bugs?|report\w*|crash\w*|feature\s+requests?|suggest\w*|issues?)\b/i;
+const APP_GET = /\b(?:download\w*|install\w*|dmg|set\s?up|setup)\b|\b(?:get|grab|try)\s+(?:it|this|that|the\s+app|a\s+copy)\b/i;
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// "How do I get LidGlow?" counts; "how do I get in touch" does not.
+const wantsApp = (message, app) =>
+  APP_GET.test(message) ||
+  new RegExp(`\\b(?:get|grab|try)\\b[^?.!]{0,15}\\b${escapeRegExp(app.name)}\\b`, "i").test(message);
+
+const appFromPath = (currentPath) => {
+  if (typeof currentPath !== "string") return null;
+  const slug = currentPath.match(/^\/apps\/([^/?#]+)/)?.[1]?.toLowerCase();
+  if (slug) return appItems.find((app) => app.slug === slug) || null;
+  return currentPath === "/apps" && appItems.length === 1 ? appItems[0] : null;
+};
+
+// The app a message is about: named outright, the app page the visitor is on,
+// or "the app" when there is only one.
+const findAppInContext = (message, currentPath) =>
+  findAppMatch(message) ||
+  appFromPath(currentPath) ||
+  (appItems.length === 1 && /\b(?:the|this|that|your|his|het'?s)\s+app\b/i.test(message)
+    ? appItems[0]
+    : null);
+
+const numberedSteps = (steps) => steps.map((step, index) => `${index + 1}. ${step}`).join("\n");
+const fileTypeOf = (fileName = "") => fileName.split(".").pop().toUpperCase();
+const appRequirements = (app) => app.requirements.join(", and ");
+const needsFirstOpenSteps = (app) => !app.notarized && app.firstOpenSteps?.length > 0;
+
+function appCatalogReply() {
+  if (!appItems.length) return null;
+  if (appItems.length === 1) {
+    const [app] = appItems;
+    return `Het has one app you can download for free: ${app.name} (${app.platform}). ${app.tagline} Its page has screenshots, install steps, and the download. [[link:apps.${app.slug}]]`;
+  }
+  const list = appItems.map((app) => `• ${app.name} (${app.platform}): ${app.tagline}`).join("\n");
+  return `Het's apps, all free to download:\n${list} [[link:apps]]`;
+}
+
+function appInstallReply(app) {
+  const download = `${fileTypeOf(app.download.fileName)}, ${app.download.size}`;
+  const firstOpen = needsFirstOpenSteps(app)
+    ? `\n\nIt isn't notarized by Apple yet, so the first time you open it:\n${numberedSteps(app.firstOpenSteps)}`
+    : "";
+  return `Here's how to get ${app.name}, free (${download}):\n${numberedSteps(app.installSteps)}${firstOpen}\n\nIt needs ${appRequirements(app)}. [[link:apps.${app.slug}.download]]`;
+}
+
+function appOpenTroubleReply(app) {
+  if (!needsFirstOpenSteps(app)) {
+    return `${app.name} is notarized by Apple, so macOS should open it normally. If it still won't, check that your Mac meets the requirements: ${appRequirements(app)}. [[link:apps.${app.slug}]]`;
+  }
+  return `That's expected: ${app.name} isn't notarized by Apple yet, so macOS asks before the first open. To open it:\n${numberedSteps(app.firstOpenSteps)} [[link:apps.${app.slug}]]`;
+}
+
+function appSafetyReply(app) {
+  const openSource = app.sourceLink && app.license
+    ? ` It's open source (${app.license} license), so you can read the code on GitHub.`
+    : "";
+  const privacy = app.details?.find((section) => /privat/i.test(section.title))?.items?.[0];
+  const notarization = needsFirstOpenSteps(app)
+    ? `${app.name} isn't notarized by Apple yet, so macOS shows a warning the first time you open it.`
+    : `${app.name} is notarized by Apple.`;
+  const firstOpen = needsFirstOpenSteps(app)
+    ? `\n\nTo open it the first time:\n${numberedSteps(app.firstOpenSteps)}`
+    : "";
+  return `${notarization}${openSource}${privacy ? ` ${privacy}` : ""}${firstOpen} [[link:apps.${app.slug}.source]]`;
+}
+
+function appCompatibilityReply(app, message) {
+  const requirements = appRequirements(app);
+  let lead = "";
+  if (APP_OTHER_PLATFORM.test(message) && /\bmac/i.test(app.platform || requirements)) {
+    lead = `${app.name} is a Mac app, so there's no version for other platforms. `;
+  } else if (APP_INTEL_MAC.test(message) && /apple silicon/i.test(requirements)) {
+    lead = `${app.name} needs Apple silicon, so Intel Macs aren't supported. `;
+  }
+  return `${lead}It needs ${requirements}. [[link:apps.${app.slug}]]`;
+}
+
+export function appSupportReply(message, currentPath = "/") {
+  if (typeof message !== "string" || !message.trim()) return null;
+
+  const app = findAppInContext(message, currentPath);
+  // A named project, role, or school wins over the app page the visitor is on.
+  const otherSubject =
+    GENERAL_CONTACT_QUERY.test(message) ||
+    (!findAppMatch(message) &&
+      (findProjectMatch(message) || findExperienceMatch(message) || findEducationMatch(message)));
+
+  if (app && !otherSubject) {
+    if (APP_OTHER_PLATFORM.test(message) || APP_INTEL_MAC.test(message)) {
+      return appCompatibilityReply(app, message);
+    }
+    if (APP_OPEN_TROUBLE.test(message)) return appOpenTroubleReply(app);
+    if (APP_SAFETY.test(message)) return appSafetyReply(app);
+    if (APP_COMPATIBILITY.test(message)) return appCompatibilityReply(app, message);
+    if (APP_UPDATES.test(message) && app.updatesNote) {
+      return `${app.updatesNote} [[link:apps.${app.slug}]]`;
+    }
+    if (APP_FEEDBACK.test(message) && app.feedbackNote) {
+      return `${app.feedbackNote} You can also open an issue directly on GitHub. [[link:apps.${app.slug}.source]]`;
+    }
+    if (wantsApp(message, app)) return appInstallReply(app);
+  }
+
+  if (!otherSubject && APP_CATALOG_QUERY.test(message)) return appCatalogReply();
+  return null;
+}
 
 const findExperienceMatch = (message) =>
   experienceItems.find((item) => includesAny(message, item.aliases || [item.company_name]));
@@ -290,6 +420,9 @@ export function trustedPortfolioReply(message, currentPath = "/") {
     }
   }
 
+  const appAnswer = appSupportReply(message, currentPath);
+  if (appAnswer) return appAnswer;
+
   const navigation = navReply(message, currentPath);
   if (navigation) return navigation;
 
@@ -325,7 +458,11 @@ export function parseBirdReply(reply, userMessage = "") {
 const FALLBACKS = [
   {
     test: /(^|\b)(hi|hey|hello|yo|sup|howdy)\b/i,
-    reply: "Hey there! 🐦 I'm Sushi, Het's bird. Ask me about his projects, skills, experience, or how to reach him!",
+    reply: "Hey there! 🐦 I'm Sushi, Het's bird. Ask me about his projects, apps, skills, experience, or how to reach him!",
+  },
+  {
+    test: /\b(apps?|downloads?|dmg)\b/i,
+    reply: appCatalogReply() || "",
   },
   {
     test: /(project|build|built|portfolio|work|cryptex|fraud|emotel|e-motel|real.?estate)/i,
@@ -384,7 +521,7 @@ function localEntityReply(message) {
     const destinationId = WANTS_DOWNLOAD.test(message)
       ? `apps.${app.slug}.download`
       : `apps.${app.slug}`;
-    return `${app.name}: ${app.description} It needs ${app.requirements.join(", and ")}. [[link:${destinationId}]]`;
+    return `${app.name} (${app.stage}, v${app.version}): ${app.description} It's free and needs ${appRequirements(app)}. [[link:${destinationId}]]`;
   }
 
   const experience = findExperienceMatch(message);
@@ -409,7 +546,7 @@ function localReply(message, currentPath) {
 
   const match = FALLBACKS.find((f) => f.test.test(message));
   if (match) return match.reply;
-  return "Hmm — the clever half of my brain is offline right now. I can still cover the basics though: Het's projects, skills, experience, education, or how to reach him.";
+  return "Hmm — the clever half of my brain is offline right now. I can still cover the basics though: Het's projects, apps, skills, experience, education, or how to reach him.";
 }
 
 /* -------------------------------------------------------------------------- */
@@ -434,6 +571,7 @@ export async function askBird(message, history = [], currentPath = "/") {
 export const SUGGESTED_QUESTIONS = [
   "Give me Het's recruiter overview",
   "What has Het built?",
+  "What apps can I download?",
   "What's his tech stack?",
   "Tell me about his experience",
   "Can I download his resume?",
