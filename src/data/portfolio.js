@@ -303,13 +303,7 @@ export const appItems = [
     compatibility: "macOS 15+ on Apple silicon · Logo light on MacBook Pro with PROLED XDR Display",
     version: "0.2.0",
     license: "MIT",
-    notarized: false,
-    // Shown on the site and used by Sushi while the download is not notarized.
-    firstOpenSteps: [
-      "Open LidGlow from Applications. When macOS says it can't verify it, click Done.",
-      "Go to System Settings → Privacy & Security and scroll down.",
-      "Click Open Anyway next to LidGlow and confirm. You only do this once.",
-    ],
+    notarized: true,
     updatesNote:
       "LidGlow checks for updates once a day and installs a signed update with one click. Automatic checks can be turned off, and Check for Updates… works anytime.",
     feedbackNote:
