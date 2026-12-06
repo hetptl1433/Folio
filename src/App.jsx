@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
   BrowserRouter as Router,
@@ -188,6 +189,7 @@ export const App = () => {
       <ScrollToLocation />
 
       <SiteContent />
+      <Analytics />
     </Router>
   );
 };
