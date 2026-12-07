@@ -1,7 +1,5 @@
-import lidglowIcon from "../assets/images/apps/lidglow-icon.png";
-
 export const appIcons = {
-  lidglow: lidglowIcon,
+  lidglow: "/app-icons/lidglow-icon.png",
 };
 
 export const fileType = (fileName) => fileName.split(".").pop().toUpperCase();

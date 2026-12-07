@@ -284,10 +284,14 @@ export const appItems = [
       "menu bar app",
     ],
     name: "LidGlow",
+    heading: "LidGlow for MacBook Pro",
     stage: "Alpha",
-    tagline: "Your MacBook Pro's glowing logo, as a status light.",
+    tagline: "Control your MacBook Pro’s glowing Apple logo.",
     description:
-      "A menu bar app that lights the logo on the back of your MacBook Pro, and signals when Claude Code or Codex is working, done, or needs you.",
+      "LidGlow is a free, open-source macOS menu bar app that adjusts the Apple logo light on compatible MacBook Pro models. Dim the logo, add breathing or pulse effects, or use it as a status light for Claude Code and Codex.",
+    searchTitle: "MacBook Pro Apple Logo Light Control | LidGlow",
+    searchDescription:
+      "Dim, pulse, and customize the glowing Apple logo on MacBook Pro with PROLED XDR Display. LidGlow is free and can show Claude Code and Codex status.",
     features: [
       "Steady, breathing, pulse, and heartbeat effects with adjustable brightness and speed.",
       "Live signals for Claude Code and Codex: Working, Finished, Needs you, Error, and Idle.",
@@ -377,6 +381,28 @@ export const appItems = [
       "Drag LidGlow into your Applications folder.",
       "Open LidGlow. It lives in the menu bar, and closing its window keeps it running.",
       "To connect an agent, choose Agent signal → Set up and follow the guide.",
+    ],
+    questions: [
+      {
+        question: "Is there an app to control the glowing Apple logo on MacBook Pro?",
+        answer:
+          "Yes. LidGlow lets you adjust the brightness of the Apple logo light on a MacBook Pro with PROLED XDR Display. Choose a steady glow, breathing, pulse, heartbeat, or a custom pattern from the app or the menu bar.",
+      },
+      {
+        question: "How do I dim the MacBook Pro Apple logo light?",
+        answer:
+          "Open LidGlow, select Steady, and drag the brightness slider down or choose a lower preset. The slider adjusts the light relative to the level macOS sets for your screen and surroundings. Switch LidGlow Off to restore automatic lighting.",
+      },
+      {
+        question: "Which MacBook models work with LidGlow?",
+        answer:
+          "Physical logo control requires a MacBook Pro with PROLED XDR Display and macOS 15 or later. Other Apple silicon Macs running macOS 15 or later can preview the effects. The built-in logo light glows white and macOS turns it off when you close the lid.",
+      },
+      {
+        question: "Can my MacBook logo blink when Claude Code or Codex finishes?",
+        answer:
+          "Yes. In LidGlow, select Agent signal, choose Set up next to Claude Code or Codex, and follow the local hook setup. Assign a pulse or another effect to Finished or Needs you. The agent hooks run on your Mac and the status signals stay local.",
+      },
     ],
   },
 ];

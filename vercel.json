@@ -2,6 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/apps/lidglow",
+      "destination": "/apps/lidglow/index.html"
+    },
+    {
+      "source": "/apps",
+      "destination": "/apps/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

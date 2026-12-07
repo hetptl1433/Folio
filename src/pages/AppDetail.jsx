@@ -56,7 +56,7 @@ export const AppDetail = () => {
           ) : null}
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1">
             <h1 className="font-poppins text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
-              {app.name}
+              {app.heading ?? app.name}
             </h1>
             {app.stage ? (
               <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-blue-700">
@@ -169,6 +169,20 @@ export const AppDetail = () => {
         <section className="reveal mt-12">
           <Heading>Requirements</Heading>
           <Bullets items={app.requirements.map(capitalize)} className="max-w-3xl" />
+        </section>
+      ) : null}
+
+      {app.questions?.length ? (
+        <section className="reveal mt-12">
+          <Heading>Frequently asked questions</Heading>
+          <dl className="max-w-3xl space-y-6">
+            {app.questions.map(({ question, answer }) => (
+              <div key={question}>
+                <dt className="font-poppins text-base font-semibold text-slate-900">{question}</dt>
+                <dd className="mt-1 text-[0.95rem] leading-7 text-slate-600">{answer}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
       ) : null}
     </section>
