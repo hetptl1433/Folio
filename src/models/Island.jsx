@@ -11,6 +11,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import islandScene from '../assets/3d/island.glb'
 import IslandWildlife from './IslandWildlife'
+import CottageBuilder from './CottageBuilder'
 
 const TARGET_ROTATION_BY_STAGE = {
   1: 4.5,
@@ -136,6 +137,9 @@ const Island = ({ setIsRotating, setCurrentStage, targetStage, setTargetStage, r
         <primitive object={model} />
         <Suspense fallback={null}>
           <IslandWildlife trails={scene.userData.wildlifeTrails} reducedMotion={reducedMotion} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <CottageBuilder reducedMotion={reducedMotion} />
         </Suspense>
       </group>
     </group>
