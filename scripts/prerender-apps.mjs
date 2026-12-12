@@ -11,6 +11,7 @@ const template = index
 
 const vite = await createServer({
   configFile: false,
+  cacheDir: "node_modules/.vite-prerender",
   mode: "production",
   plugins: [react()],
   optimizeDeps: { noDiscovery: true, include: [] },

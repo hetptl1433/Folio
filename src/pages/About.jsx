@@ -184,7 +184,7 @@ export const About = () => {
                 key={item.school}
                 id={`education-${item.slug}`}
                 className={`reveal relative grid grid-cols-[34px_minmax(0,1fr)] gap-4 ${index > 0 ? "border-t border-slate-200 pt-8 md:border-l md:border-t-0 md:pl-12 md:pt-0" : "md:pr-12"}`}
-                style={{ transitionDelay: `${index * 90}ms` }}
+                style={{ transitionDelay: `${Math.min(index, 2) * 45}ms` }}
               >
                 <span className="mt-0.5 text-blue-600">
                   <CalendarIcon />
@@ -211,9 +211,8 @@ export const About = () => {
         </div>
 
         <p className="reveal mt-7 max-w-3xl leading-relaxed text-slate-600">
-          Here&apos;s where I&apos;ve been lately — research and teaching at
-          Illinois Tech, with engineering roles before and alongside grad
-          school.
+          My work spans product testing at Dometic, forecasting research at
+          Illinois Tech, and software engineering roles before graduate school.
         </p>
 
         <div className="mt-8 sm:mt-10">
@@ -240,7 +239,7 @@ export const About = () => {
                   boxShadow: "0 18px 45px -32px rgba(15, 23, 42, 0.45)",
                 }}
                 contentArrowStyle={{ borderRightColor: "#ffffff" }}
-                style={{ transitionDelay: `${index * 70}ms` }}
+                style={{ transitionDelay: `${Math.min(index, 2) * 45}ms` }}
               >
                 <article
                   id={`experience-${experience.slug}`}
@@ -278,7 +277,7 @@ export const About = () => {
             <li
               key={skill.name}
               className="reveal group flex min-w-0 flex-col items-center text-center"
-              style={{ transitionDelay: `${index * 55}ms` }}
+              style={{ transitionDelay: `${Math.min(index, 3) * 35}ms` }}
             >
               <div className="flex h-16 items-center justify-center sm:h-20">
                 <img
@@ -310,7 +309,7 @@ export const About = () => {
               key={category.title}
               id={`skills-${category.slug}`}
               className="reveal grid gap-5 py-7 first:pt-2 sm:grid-cols-[64px_minmax(160px,220px)_minmax(0,1fr)] sm:items-center sm:gap-6 sm:py-8"
-              style={{ transitionDelay: `${index * 65}ms` }}
+              style={{ transitionDelay: `${Math.min(index, 2) * 45}ms` }}
             >
               <span className="flex h-14 w-14 items-center justify-center rounded-full border border-blue-100 bg-white text-blue-600 shadow-[0_10px_28px_-18px_rgba(37,99,235,0.7)]">
                 <CategoryIcon title={category.title} />

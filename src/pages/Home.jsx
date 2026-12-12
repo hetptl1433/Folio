@@ -4,7 +4,8 @@ import { Environment, Lightformer, Sparkles } from "@react-three/drei";
 
 import "../lib/threeAssets.js";
 
-import { Loader } from "../components/Loader";
+import { HomePoster } from "../components/HomePoster";
+import { socialProfiles } from "../data/portfolio";
 import { ThreeCanvas } from "../components/ThreeCanvas";
 import Island from "../models/Island";
 import { Sky } from "../models/Sky";
@@ -142,6 +143,8 @@ export const Home = ({
     }
   }, [isPlayingMusic]);
 
+  useEffect(() => () => audioRef.current?.pause(), []);
+
   const handleStageChange = useCallback(
     (direction) => {
       setHasInteracted(true);
@@ -211,13 +214,13 @@ export const Home = ({
   }, [birdIntroPhase, chatOpen, onPlayBird, openBirdChat]);
 
   const isBirdGreeting = birdIntroPhase === "approach";
-  const showBirdLauncher = hasBirdWelcomed || birdIntroPhase === "fallback";
+  const showBirdLauncher = sceneAvailable === false || hasBirdWelcomed || birdIntroPhase === "fallback";
 
   useEffect(() => {
     const handleKeyDown = (e) => {
       const tagName = e.target?.tagName;
       if (
-        e.defaultPrevented ||
+        chatOpen || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
         e.target?.isContentEditable ||
         tagName === "INPUT" ||
         tagName === "TEXTAREA" ||
@@ -225,15 +228,19 @@ export const Home = ({
       ) {
         return;
       }
-      if (e.key === "ArrowLeft") handleStageChange(-1);
-      else if (e.key === "ArrowRight") handleStageChange(1);
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      handleStageChange(e.key === "ArrowLeft" ? -1 : 1);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleStageChange]);
+  }, [chatOpen, handleStageChange]);
 
-  const islandScale = isCompactViewport ? [0.9, 0.9, 0.9] : [1, 1, 1];
-  const islandPosition = [0, -6.5, -41];
+  // The portrait frustum is narrower. Keep the village in frame as the screen rotates.
+  const aspect = viewportSize.width / Math.max(viewportSize.height, 1);
+  const islandSize = THREE.MathUtils.clamp(aspect, 0.43, 1);
+  const islandScale = [islandSize, islandSize, islandSize];
+  const islandPosition = [0, -6.5 * islandSize, -41];
   const islandRotation = [0.1, 4.7, 0];
   // aims the shadow-casting sun at the island rather than the world origin
   const sunTarget = useMemo(() => new THREE.Object3D(), []);
@@ -251,7 +258,7 @@ export const Home = ({
     0,
     1,
   );
-  const fluidPlaneScale = THREE.MathUtils.lerp(1.2, 3, flightSizeProgress);
+  const fluidPlaneScale = THREE.MathUtils.lerp(1.05, 3, flightSizeProgress);
   const shortPlaneScale = THREE.MathUtils.clamp(
     viewportSize.width * 0.0022,
     1.55,
@@ -273,13 +280,12 @@ export const Home = ({
 
   return (
     <section id="home" className="home-shell relative h-[100dvh] min-h-[560px] w-full overflow-hidden">
+      {(!birdReady || sceneAvailable === false) && <HomePoster />}
       {/* soft cinematic vignette over the 3D scene */}
       <div className="scene-vignette pointer-events-none absolute inset-0 z-[5]" aria-hidden="true" />
 
       <div
-        className={`home-stage-info absolute left-0 right-0 top-[clamp(5.5rem,13dvh,7rem)] z-10 items-center justify-center transition-all duration-500 ease-out ${
-          sceneAvailable === false ? "hidden" : "flex"
-        } ${chatOpen ? "home-stage-info--squeezed" : ""} ${isRotating ? "pointer-events-none -translate-y-2 opacity-0" : "translate-y-0 opacity-100"}`}
+        className={`home-stage-info absolute left-0 right-0 top-[clamp(5.5rem,13dvh,7rem)] z-10 items-center justify-center transition-all duration-500 ease-out flex ${chatOpen ? "home-stage-info--squeezed" : ""} ${isRotating && sceneAvailable !== false ? "pointer-events-none -translate-y-2 opacity-0" : "translate-y-0 opacity-100"}`}
         aria-live="polite"
       >
         {hasInteracted && currentStage ? <HomeInfo currentStage={currentStage} /> : null}
@@ -287,9 +293,7 @@ export const Home = ({
 
       {/* flight deck controls */}
       <div
-        className={`home-flight-controls absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-0 right-0 z-10 flex-col items-center gap-4 transition-all duration-500 ease-out sm:bottom-8 ${
-          sceneAvailable === false ? "hidden" : "flex"
-        } ${chatOpen ? "home-flight-controls--squeezed" : ""}`}
+        className={`home-flight-controls absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-0 right-0 z-10 flex-col items-center gap-4 transition-all duration-500 ease-out sm:bottom-8 flex ${chatOpen ? "home-flight-controls--squeezed" : ""}`}
       >
         <div className="relative flex h-14 w-[min(100%_-_1.5rem,340px)] items-center justify-center rounded-full border border-white/70 bg-white/60 px-16 shadow-soft backdrop-blur-md">
           <button
@@ -340,9 +344,16 @@ export const Home = ({
           </button>
         </div>
 
-        <p className="home-flight-hint max-w-full select-none px-4 text-center text-xs font-medium tracking-wide text-blue-900/50 animate-float">
+        {sceneAvailable === false ? (
+          <div className="flex items-center gap-3 rounded-full bg-white/90 px-4 py-1 text-xs font-medium text-blue-950">
+            <span>Island still</span>
+            {socialProfiles.filter(({ link }) => link.startsWith("http")).map(({ name, link }) => (
+              <a className="py-1 underline underline-offset-2" href={link} key={name} target="_blank" rel="noreferrer">{name}</a>
+            ))}
+          </div>
+        ) : <p className="home-flight-hint max-w-full select-none px-4 text-center text-xs font-medium tracking-wide text-blue-900/50 animate-float">
           ✦ drag the island · use ← → or the dots to explore
-        </p>
+        </p>}
       </div>
 
       <ThreeCanvas
@@ -351,9 +362,10 @@ export const Home = ({
         shadows
         camera={{ near: 0.1, far: 1000 }}
         gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.2 }}
+        fallback={null}
         onAvailabilityChange={setSceneAvailable}
       >
-        <Suspense fallback={<Loader />}>
+        <Suspense fallback={null}>
           <primitive object={sunTarget} position={islandPosition} />
           <directionalLight
             castShadow
@@ -407,7 +419,6 @@ export const Home = ({
             position={islandPosition}
             scale={islandScale}
             rotation={islandRotation}
-            isRotating={isRotating}
             setIsRotating={setIsRotating}
             setCurrentStage={setCurrentStage}
             targetStage={targetStage}

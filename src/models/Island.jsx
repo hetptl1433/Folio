@@ -6,10 +6,9 @@ Source: https://sketchfab.com/3d-models/foxs-islands-163b68e09fcc47618450150be77
 Title: Fox's islands
 */
 
-import React, { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
-import { a as Animated } from '@react-spring/three'
 import islandScene from '../assets/3d/island.glb'
 
 const TARGET_ROTATION_BY_STAGE = {
@@ -19,230 +18,121 @@ const TARGET_ROTATION_BY_STAGE = {
   4: 5.65,
 }
 
-const INERTIA_THRESHOLD = 0.0002
+const INERTIA_THRESHOLD = 0.08
 const TWO_PI = 2 * Math.PI
 
 const getSignedAngleDelta = (targetRotation, currentRotation) =>
   ((((targetRotation - currentRotation + Math.PI) % TWO_PI) + TWO_PI) % TWO_PI) - Math.PI
 
-const getNearestStage = (rotation) => {
-  const normalizedRotation =
-    ((rotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)
-
-  return Number(
-    Object.entries(TARGET_ROTATION_BY_STAGE).reduce(
-      (closest, [stage, targetRotation]) => {
-        const distance = Math.abs(getSignedAngleDelta(targetRotation, normalizedRotation))
-        return distance < closest.distance ? { stage, distance } : closest
-      },
-      { stage: 1, distance: Number.POSITIVE_INFINITY },
-    ).stage,
-  )
-}
+const getNearestStage = (rotation) =>
+  Number(Object.keys(TARGET_ROTATION_BY_STAGE).reduce((closest, stage) =>
+    Math.abs(getSignedAngleDelta(TARGET_ROTATION_BY_STAGE[stage], rotation)) <
+    Math.abs(getSignedAngleDelta(TARGET_ROTATION_BY_STAGE[closest], rotation)) ? stage : closest))
 
 const Island = ({ setIsRotating, setCurrentStage, targetStage, setTargetStage, reducedMotion, pointerGuardRef, ...props }) => {
-    const islandRef = useRef()
-    const floatRef = useRef()
-    const draggingRef = useRef(false)
-    const { gl, size } = useThree()
-  const { nodes, materials } = useGLTF(islandScene)
+  const islandRef = useRef()
+  const floatRef = useRef()
+  const draggingPointer = useRef(null)
+  const spinVelocity = useRef(0)
+  const { gl, size } = useThree()
+  const { scene, materials } = useGLTF(islandScene)
   const islandMaterial = useMemo(() => {
     const material = materials.PaletteMaterial001.clone()
     material.emissiveIntensity = 0.25
     material.envMapIntensity = 0.75
-    material.needsUpdate = true
     return material
   }, [materials])
+  const model = useMemo(() => {
+    const copy = scene.clone(true)
+    copy.traverse((node) => {
+      if (!node.isMesh) return
+      node.castShadow = true
+      node.receiveShadow = true
+      node.material = islandMaterial
+    })
+    return copy
+  }, [scene, islandMaterial])
 
-  const lastx=useRef(0);
-  const spinVelocity = useRef(0);
-  const floatClock = useRef(0);
-  const getStageFromRotation = useCallback((rotation) => {
-    const normalizedRotation =
-      ((rotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-
-    if (normalizedRotation >= 5.45 && normalizedRotation <= 5.85) return 4;
-    if (normalizedRotation >= 0.85 && normalizedRotation <= 1.3) return 3;
-    if (normalizedRotation >= 2.4 && normalizedRotation <= 2.6) return 2;
-    if (normalizedRotation >= 4.25 && normalizedRotation <= 4.75) return 1;
-    return null;
-  }, []);
-
-  const handlePointerMove = useCallback((e) => {
-    if (pointerGuardRef?.current) return;
-    if(draggingRef.current){
-
-    const clientX = e.clientX;
-    const delta = (clientX - lastx.current) / Math.max(size.width, 1);
-    const rotationDelta = delta * Math.PI * 1.25;
-    islandRef.current.rotation.y += rotationDelta;
-    spinVelocity.current = reducedMotion ? 0 : rotationDelta;
-
-    lastx.current = clientX;
-    setCurrentStage?.(getStageFromRotation(islandRef.current.rotation.y));
-  }
-  }, [getStageFromRotation, pointerGuardRef, reducedMotion, setCurrentStage, size.width])
-  const handlePointerUp = useCallback((e) => {
-    e.currentTarget.releasePointerCapture?.(e.pointerId);
-    if (pointerGuardRef?.current) {
-      pointerGuardRef.current = false;
-      draggingRef.current = false;
-      spinVelocity.current = 0;
-      setIsRotating(false);
-      return;
-    }
-    draggingRef.current = false;
-    if (reducedMotion) {
-      const nearestStage = getNearestStage(islandRef.current.rotation.y)
-      islandRef.current.rotation.y = TARGET_ROTATION_BY_STAGE[nearestStage]
-      spinVelocity.current = 0;
-      setCurrentStage?.(nearestStage)
-      setIsRotating(false);
-    } else if (Math.abs(spinVelocity.current) <= INERTIA_THRESHOLD) {
-      spinVelocity.current = 0;
-      setTargetStage?.(getNearestStage(islandRef.current.rotation.y))
-      setIsRotating(true);
-    }
-
-  }, [pointerGuardRef, reducedMotion, setCurrentStage, setIsRotating, setTargetStage])
-
-  const handlePointerDown = useCallback((e) => {
-    if (pointerGuardRef?.current) return;
-    // no stopPropagation/preventDefault here: the bird's click handling needs
-    // these events to reach r3f untouched (touch-action: none covers touch)
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    draggingRef.current = true;
-    setTargetStage?.(null);
-    setIsRotating(true);
-    spinVelocity.current = 0;
-
-    lastx.current = e.clientX;
-  }, [pointerGuardRef, setIsRotating, setTargetStage])
-
-  useFrame((_, delta) => {
-    // slow breathing bob so the island feels airborne
-    if (floatRef.current) {
-      if (reducedMotion) {
-        floatRef.current.position.y = 0;
-      } else {
-        floatClock.current += delta;
-        floatRef.current.position.y = Math.sin(floatClock.current * 0.5) * 0.35;
-      }
-    }
-
-    if (targetStage && islandRef.current) {
-      spinVelocity.current = 0;
-      const targetRotation = TARGET_ROTATION_BY_STAGE[targetStage];
-
-      if (reducedMotion) {
-        islandRef.current.rotation.y = targetRotation;
-        setCurrentStage?.(targetStage);
-        setTargetStage?.(null);
-        setIsRotating?.(false);
-        return;
-      }
-
-      const rotation = islandRef.current.rotation.y;
-      const normalizedRotation =
-        ((rotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-      const diff = getSignedAngleDelta(targetRotation, normalizedRotation);
-      // ease-out: fast start, gentle landing, with a floor so it always arrives
-      const rotationStep = Math.max(Math.abs(diff) * 3 * delta, 0.6 * delta);
-      islandRef.current.rotation.y +=
-        Math.sign(diff) * Math.min(Math.abs(diff), rotationStep);
-
-      if (setIsRotating) {
-        setIsRotating(Math.abs(diff) >= 0.02);
-      }
-
-      if (Math.abs(diff) < 0.02) {
-        if (setCurrentStage) setCurrentStage(targetStage);
-        if (setTargetStage) setTargetStage(null);
-        if (setIsRotating) setIsRotating(false);
-      }
-
-      return;
-    }
-
-    // glide with momentum after the pointer lets go
-    if (!draggingRef.current && islandRef.current && Math.abs(spinVelocity.current) > INERTIA_THRESHOLD) {
-      setIsRotating?.(true);
-      spinVelocity.current *= Math.pow(0.93, delta * 60);
-      islandRef.current.rotation.y += spinVelocity.current;
-      setCurrentStage?.(getStageFromRotation(islandRef.current.rotation.y));
-      if (Math.abs(spinVelocity.current) <= INERTIA_THRESHOLD) {
-        spinVelocity.current = 0;
-        setTargetStage?.(getNearestStage(islandRef.current.rotation.y));
-        setIsRotating?.(true);
-      }
-    }
-
-  })
   useEffect(() => {
-    const canvas = gl.domElement;
-    canvas.addEventListener('pointermove', handlePointerMove);
-    canvas.addEventListener('pointerup', handlePointerUp);
-    canvas.addEventListener('pointercancel', handlePointerUp);
-    canvas.addEventListener('pointerdown', handlePointerDown);
+    const canvas = gl.domElement
+    let lastX = 0
+    let lastMoveTime = 0
 
-
-    return () => {
-      canvas.removeEventListener('pointermove', handlePointerMove);
-      canvas.removeEventListener('pointerup', handlePointerUp);
-      canvas.removeEventListener('pointercancel', handlePointerUp);
-      canvas.removeEventListener('pointerdown', handlePointerDown);
+    function pointerDown(event) {
+      if (event.button !== 0 || !event.isPrimary || pointerGuardRef.current) return
+      draggingPointer.current = event.pointerId
+      canvas.setPointerCapture(event.pointerId)
+      lastX = event.clientX
+      lastMoveTime = event.timeStamp
+      spinVelocity.current = 0
+      setTargetStage(null)
+      setIsRotating(true)
     }
-  }, [gl, handlePointerMove, handlePointerUp, handlePointerDown]);
+
+    function pointerMove(event) {
+      if (event.pointerId !== draggingPointer.current || pointerGuardRef.current) return
+      const turn = (event.clientX - lastX) * Math.PI * 1.25 / Math.max(size.width, 1)
+      const elapsed = Math.max((event.timeStamp - lastMoveTime) / 1000, 1 / 120)
+      spinVelocity.current = reducedMotion ? 0 : Math.max(-4, Math.min(4, turn / elapsed))
+      islandRef.current.rotation.y += turn
+      lastX = event.clientX
+      lastMoveTime = event.timeStamp
+    }
+
+    function pointerUp(event) {
+      pointerGuardRef.current = false
+      if (event.pointerId !== draggingPointer.current) return
+      draggingPointer.current = null
+      if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId)
+      if (event.timeStamp - lastMoveTime > 90 || reducedMotion) spinVelocity.current = 0
+      if (Math.abs(spinVelocity.current) <= INERTIA_THRESHOLD) {
+        setTargetStage(getNearestStage(islandRef.current.rotation.y))
+      }
+    }
+
+    canvas.addEventListener('pointerdown', pointerDown)
+    canvas.addEventListener('pointermove', pointerMove)
+    canvas.addEventListener('pointerup', pointerUp)
+    canvas.addEventListener('pointercancel', pointerUp)
+    return () => {
+      canvas.removeEventListener('pointerdown', pointerDown)
+      canvas.removeEventListener('pointermove', pointerMove)
+      canvas.removeEventListener('pointerup', pointerUp)
+      canvas.removeEventListener('pointercancel', pointerUp)
+    }
+  }, [gl, size.width, reducedMotion, pointerGuardRef, setIsRotating, setTargetStage])
+
+  useFrame(({ clock }, delta) => {
+    floatRef.current.position.y = reducedMotion ? 0 : Math.sin(clock.elapsedTime * 0.46) * 0.17
+    const rotation = islandRef.current.rotation
+    if (targetStage) {
+      spinVelocity.current = 0
+      const target = TARGET_ROTATION_BY_STAGE[targetStage]
+      const difference = getSignedAngleDelta(target, rotation.y)
+      if (reducedMotion || Math.abs(difference) < 0.015) {
+        rotation.y = target
+        setCurrentStage(targetStage)
+        setTargetStage(null)
+        setIsRotating(false)
+      } else {
+        rotation.y += difference * (1 - Math.exp(-5.8 * delta))
+      }
+    } else if (draggingPointer.current === null && Math.abs(spinVelocity.current) > INERTIA_THRESHOLD) {
+      spinVelocity.current *= Math.exp(-4.3 * delta)
+      rotation.y += spinVelocity.current * Math.min(delta, 0.06)
+      if (Math.abs(spinVelocity.current) <= INERTIA_THRESHOLD) {
+        spinVelocity.current = 0
+        setTargetStage(getNearestStage(rotation.y))
+      }
+    }
+  })
 
   useEffect(() => () => islandMaterial.dispose(), [islandMaterial])
 
   return (
-    <Animated.group ref={islandRef} {...props} dispose={null}>
-      <group ref={floatRef}>
-        <mesh
-          castShadow
-          receiveShadow
-          geometry={nodes.polySurface944_tree_body_0.geometry}
-          material={islandMaterial}
-        />
-        <mesh
-          castShadow
-          receiveShadow
-          geometry={nodes.polySurface945_tree1_0.geometry}
-          material={islandMaterial}
-        />
-        <mesh
-          castShadow
-          receiveShadow
-          geometry={nodes.polySurface946_tree2_0.geometry}
-          material={islandMaterial}
-        />
-        <mesh
-          castShadow
-          receiveShadow
-          geometry={nodes.polySurface947_tree1_0.geometry}
-          material={islandMaterial}
-        />
-        <mesh
-          castShadow
-          receiveShadow
-          geometry={nodes.polySurface948_tree_body_0.geometry}
-          material={islandMaterial}
-        />
-        <mesh
-          castShadow
-          receiveShadow
-          geometry={nodes.polySurface949_tree_body_0.geometry}
-          material={islandMaterial}
-        />
-        <mesh
-          castShadow
-          receiveShadow
-          geometry={nodes.pCube11_rocks1_0.geometry}
-          material={islandMaterial}
-        />
-      </group>
-    </Animated.group>
+    <group ref={islandRef} {...props} dispose={null}>
+      <group ref={floatRef}><primitive object={model}/></group>
+    </group>
   )
 }
 

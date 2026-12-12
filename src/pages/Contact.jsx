@@ -3,12 +3,18 @@ import emailjs from "@emailjs/browser";
 import * as THREE from "three";
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 
+import "../lib/threeAssets";
 import Fox from "../models/Fox";
 import { Loader } from "../components/Loader";
 import { ThreeCanvas } from "../components/ThreeCanvas";
 import { useAlert } from "../hooks/useAlert";
 import { Alert } from "../components/Alert";
 import { contactDetails } from "../data/portfolio.js";
+
+const emailService = import.meta.env.VITE_APP_EMAILJS_SERVICE_ID;
+const emailTemplate = import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID;
+const emailKey = import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY;
+const directSend = Boolean(emailService && emailTemplate && emailKey);
 
 export const Contact = () => {
   const [currentAnimation, setCurrentAnimation] = useState("idle");
@@ -19,13 +25,19 @@ export const Contact = () => {
 
   const onsubmit = (e) => {
     e.preventDefault();
+    if (!directSend) {
+      const subject = encodeURIComponent(`Portfolio enquiry from ${form.name}`);
+      const body = encodeURIComponent(`${form.message}\n\n${form.name}\n${form.email}`);
+      window.location.href = `mailto:${contactDetails.email}?subject=${subject}&body=${body}`;
+      return;
+    }
     setIsloading(true);
     setCurrentAnimation("hit");
 
     emailjs
       .send(
-        import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
+        emailService,
+        emailTemplate,
         {
           from_name: form.name,
           to_name: "Het Patel",
@@ -33,7 +45,7 @@ export const Contact = () => {
           to_email: contactDetails.email,
           message: form.message,
         },
-        import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY
+        emailKey
       )
       .then(
         () => {
@@ -197,7 +209,7 @@ export const Contact = () => {
                   disabled={isloading}
                   data-burst
                 >
-                  {isloading ? "Sending…" : "Send Message"}
+                  {isloading ? "Sending…" : directSend ? "Send Message" : "Open email draft"}
                 </button>
                 <p className="sr-only" role="status" aria-live="polite">
                   {isloading ? "Sending your message." : alert.show ? alert.text : ""}

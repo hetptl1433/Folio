@@ -107,7 +107,7 @@ const getWideLayoutBlend = (screenWidth) =>
 
 const getBannerWidthPixels = (screenWidth, shortness = 0) => {
   const wideBlend = getWideLayoutBlend(screenWidth)
-  const phoneWidth = THREE.MathUtils.clamp(screenWidth - 195, 176, 195)
+  const phoneWidth = THREE.MathUtils.clamp(screenWidth * 0.40, 128, 182)
   const fluidWidth = THREE.MathUtils.clamp(screenWidth * 0.325, 195, 250)
   const responsiveWidth = THREE.MathUtils.lerp(phoneWidth, fluidWidth, wideBlend)
   const shortWidth = THREE.MathUtils.clamp(screenWidth * 0.3, 195, 230)
@@ -116,7 +116,7 @@ const getBannerWidthPixels = (screenWidth, shortness = 0) => {
 
 const getTowGapPixels = (screenWidth, shortness = 0) => {
   const wideBlend = getWideLayoutBlend(screenWidth)
-  const phoneGap = THREE.MathUtils.clamp(screenWidth * 0.25, 75, 105)
+  const phoneGap = THREE.MathUtils.clamp(screenWidth * 0.08, 24, 44)
   const fluidGap = THREE.MathUtils.clamp(screenWidth * 0.155, 105, 205)
   const responsiveGap = THREE.MathUtils.lerp(phoneGap, fluidGap, wideBlend)
   const shortGap = THREE.MathUtils.clamp(screenWidth * 0.16, 105, 145)
@@ -526,7 +526,8 @@ export const Plane = ({
   const flightRef = useRef()
   const planeRef = useRef()
   const towHookRef = useRef()
-  const phaseRef = useRef(0.035)
+  // Begin partway through the first pass so the plane is visible on arrival.
+  const phaseRef = useRef(0.53)
   const heldRef = useRef(false)
   const depthScratchRef = useRef(createDepthScratch())
   const hookWorldRef = useRef(new THREE.Vector3())
@@ -600,16 +601,6 @@ export const Plane = ({
     if (!flight) return
     const wideBlend = getWideLayoutBlend(state.size.width)
 
-    if (reducedMotion) {
-      flight.position.set(
-        basePosition.x + THREE.MathUtils.lerp(1.5, 1.65, wideBlend),
-        basePosition.y,
-        basePosition.z,
-      )
-      flight.rotation.set(0, 0, 0)
-      return
-    }
-
     const factor = getPixelFactorAtObjectDepth(
       state,
       flight,
@@ -643,7 +634,7 @@ export const Plane = ({
       1,
     )
 
-    if (!heldRef.current) {
+    if (!heldRef.current && !reducedMotion) {
       phaseRef.current =
         (phaseRef.current +
           (Math.min(delta, 0.05) * FLIGHT_SPEED_PIXELS_PER_SECOND) /
@@ -651,7 +642,7 @@ export const Plane = ({
         1
     }
 
-    const phase = phaseRef.current
+    const phase = reducedMotion ? 0.53 : phaseRef.current
     const responsiveWeavePixels = THREE.MathUtils.lerp(6, 10, wideBlend)
     const weavePixels = THREE.MathUtils.lerp(responsiveWeavePixels, 7, shortness)
     const weave = Math.sin(phase * Math.PI * 4) * (weavePixels / factor)

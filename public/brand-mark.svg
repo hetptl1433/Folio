@@ -1,13 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
   <title id="title">Het Patel</title>
-  <path
-    fill="#071633"
-    d="M6 6h11v20h16v12H17v20H6V6Z"
-  />
-  <path
-    fill="#086DF5"
-    fill-rule="evenodd"
-    clip-rule="evenodd"
-    d="M31 6h15.25C56.65 6 63 12.22 63 22s-6.35 16-16.75 16H42v20H31V34.5l4.75-4.75L31 26V6Zm11 10v12h4.25C50.08 28 52 25.98 52 22s-1.92-6-5.75-6H42Z"
-  />
+  <desc id="desc">An H and P joined at a shared upright, with a rounded bowl and a gently rising crossbar.</desc>
+  <style>
+    .back { fill: #454c55 }
+    .front { fill: #20252d }
+    @media (prefers-color-scheme: dark) {
+      .back { fill: #b6bfc9 }
+      .front { fill: #f0f3f6 }
+    }
+  </style>
+  <g transform="translate(3.4 0) skewX(-6)">
+    <path class="back" d="M7 17c0-3.9 2.6-6.5 6.4-6.5H16v18.9c3.9 0 7.2-1.5 12-1.5h4v8.4h-4c-4.7 0-7.9 1.5-12 1.5v9.7c0 3.9-2.5 6.5-6.4 6.5H7Z"/>
+    <path class="front" fill-rule="evenodd" d="M26 17c0-3.9 2.6-6.5 6.5-6.5h9.8c9.5 0 15.2 5.4 15.2 13.5s-5.9 13.6-15.2 13.6H35v9.9c0 3.9-2.6 6.5-6.5 6.5H26Zm9 1.4v11.4h7c4.3 0 6.8-2.1 6.8-5.8 0-3.6-2.5-5.6-6.8-5.6Z"/>
+  </g>
 </svg>
