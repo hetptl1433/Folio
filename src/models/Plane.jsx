@@ -197,7 +197,7 @@ const SocialFlightHotspots = ({ layout, shortness, onHoldChange }) => {
             target="_blank"
             rel="noopener noreferrer"
             className="social-flight-hotspot"
-            aria-label={`Open ${link.name} profile @${link.link.split('/').pop()} in a new tab`}
+            aria-label={`Open ${link.name} profile ${link.link.split('/').pop()} in a new tab`}
             tabIndex={isOnScreen ? 0 : -1}
           >
             <span>{link.name}</span>
