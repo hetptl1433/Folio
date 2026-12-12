@@ -107,7 +107,7 @@ const getWideLayoutBlend = (screenWidth) =>
 
 const getBannerWidthPixels = (screenWidth, shortness = 0) => {
   const wideBlend = getWideLayoutBlend(screenWidth)
-  const phoneWidth = THREE.MathUtils.clamp(screenWidth * 0.40, 128, 182)
+  const phoneWidth = THREE.MathUtils.clamp(screenWidth * 0.46, 148, 206)
   const fluidWidth = THREE.MathUtils.clamp(screenWidth * 0.325, 195, 250)
   const responsiveWidth = THREE.MathUtils.lerp(phoneWidth, fluidWidth, wideBlend)
   const shortWidth = THREE.MathUtils.clamp(screenWidth * 0.3, 195, 230)
@@ -197,7 +197,7 @@ const SocialFlightHotspots = ({ layout, shortness, onHoldChange }) => {
             target="_blank"
             rel="noopener noreferrer"
             className="social-flight-hotspot"
-            aria-label={`Open Het Patel's ${link.name} profile in a new tab`}
+            aria-label={`Open ${link.name} profile @${link.link.split('/').pop()} in a new tab`}
             tabIndex={isOnScreen ? 0 : -1}
           >
             <span>{link.name}</span>
