@@ -6,10 +6,11 @@ Source: https://sketchfab.com/3d-models/foxs-islands-163b68e09fcc47618450150be77
 Title: Fox's islands
 */
 
-import { useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import islandScene from '../assets/3d/island.glb'
+import IslandWildlife from './IslandWildlife'
 
 const TARGET_ROTATION_BY_STAGE = {
   1: 4.5,
@@ -38,8 +39,8 @@ const Island = ({ setIsRotating, setCurrentStage, targetStage, setTargetStage, r
   const { scene, materials } = useGLTF(islandScene)
   const islandMaterial = useMemo(() => {
     const material = materials.PaletteMaterial001.clone()
-    material.emissiveIntensity = 0.25
-    material.envMapIntensity = 0.75
+    material.emissiveIntensity = 0.14
+    material.envMapIntensity = 0.64
     return material
   }, [materials])
   const model = useMemo(() => {
@@ -48,10 +49,10 @@ const Island = ({ setIsRotating, setCurrentStage, targetStage, setTargetStage, r
       if (!node.isMesh) return
       node.castShadow = true
       node.receiveShadow = true
-      node.material = islandMaterial
+      if (node.material === materials.PaletteMaterial001) node.material = islandMaterial
     })
     return copy
-  }, [scene, islandMaterial])
+  }, [scene, materials, islandMaterial])
 
   useEffect(() => {
     const canvas = gl.domElement
@@ -131,7 +132,12 @@ const Island = ({ setIsRotating, setCurrentStage, targetStage, setTargetStage, r
 
   return (
     <group ref={islandRef} {...props} dispose={null}>
-      <group ref={floatRef}><primitive object={model}/></group>
+      <group ref={floatRef}>
+        <primitive object={model} />
+        <Suspense fallback={null}>
+          <IslandWildlife trails={scene.userData.wildlifeTrails} reducedMotion={reducedMotion} />
+        </Suspense>
+      </group>
     </group>
   )
 }
