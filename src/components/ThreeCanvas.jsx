@@ -47,6 +47,7 @@ class SceneErrorBoundary extends Component {
 
   render() {
     if (this.state.hasError) {
+      if (this.props.fallback !== undefined) return this.props.fallback;
       return (
         <ThreeSceneFallback
           className={this.props.className}
@@ -64,6 +65,7 @@ class SceneErrorBoundary extends Component {
 export const ThreeCanvas = ({
   className = '',
   children,
+  fallback,
   fallbackIcon,
   fallbackTitle,
   onAvailabilityChange,
@@ -80,6 +82,7 @@ export const ThreeCanvas = ({
   }, [onAvailabilityChange, supportsWebGL2])
 
   if (!supportsWebGL2) {
+    if (fallback !== undefined) return fallback;
     return (
       <ThreeSceneFallback
         className={className}
@@ -91,6 +94,7 @@ export const ThreeCanvas = ({
 
   return (
     <SceneErrorBoundary
+      fallback={fallback}
       className={className}
       fallbackIcon={fallbackIcon}
       fallbackTitle={fallbackTitle}

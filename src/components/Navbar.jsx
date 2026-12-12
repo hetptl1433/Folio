@@ -31,9 +31,8 @@ export const Navbar = () => {
     >
       <NavLink
         to="/"
-        className="brand-link magnetic animate-pop"
+        className="brand-link"
         aria-label="Het Patel — Home"
-        data-burst
       >
         <BrandMark variant="navbar" />
       </NavLink>

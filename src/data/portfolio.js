@@ -6,8 +6,8 @@ export const profile = {
   name: "Het Patel",
   headline: "Software & AI Engineer",
   summary: [
-    "I'm an M.S. in Computer Science student and software engineer building scalable AI/ML, cloud, and customer-facing systems. I work across Python, Java, C#, and TypeScript, with strong foundations in algorithms, distributed services, REST APIs, Microsoft Azure, Microsoft Power Platform, and AWS.",
-    "I'm comfortable owning products from requirements and architecture through deployment, validation, and iteration — whether that means a Next.js analytics dashboard, a multi-GPU forecasting experiment, or a full-stack platform.",
+    "I'm a software engineer studying for my M.S. in Computer Science at Illinois Tech. At Dometic, I build tools that help engineers compare lab results and forecast warranty costs.",
+    "My research focuses on time-series forecasting. I use Python to train models, compare their predictions against later observations, and repeat experiments across multiple GPUs.",
   ],
   focus: [
     "AI/ML and time-series forecasting",
@@ -16,7 +16,7 @@ export const profile = {
     "Analytics and workflow automation",
   ],
   opportunities:
-    "Open to conversations about software engineering, machine learning, AI, and research-oriented engineering work.",
+    "I'm open to software engineering, machine learning, and research engineering roles.",
 };
 
 export const education = [
@@ -216,16 +216,24 @@ export const projectItems = [
       "raspberry pi",
     ],
     name: "SPARC — Smart EV Charging",
+    result: {
+      value: "54%",
+      label: "lower estimated annual cost, from $658 to $303, for a driver adding 15 kWh per night.",
+    },
     description:
-      "A Raspberry Pi smart-charging system that charges an EV in the cheapest hours of ComEd's hourly-pricing plan and still has it ready by morning. Backtested on 554 real nights of Chicago prices, it cut a typical driver's yearly charging cost by 54% ($658 to $303) and captured 90–94% of the savings of perfect hindsight. It also benchmarks AI price forecasters such as TimesFM and Chronos-2, and a companion app syncs with Apple Calendar, pairs with the Pi, and links the Tesla.",
+      "SPARC uses a Raspberry Pi to charge an EV during the cheapest hours before departure. A companion app gets the departure time from Apple Calendar. The team tested 554 nights of Chicago prices, comparing scheduled charging on ComEd’s time-of-day delivery rate with charging at plug-in on the standard delivery rate.",
     link: null,
   },
   {
     slug: "web-analytics-tool",
     aliases: ["analytics tool", "analytics dashboard", "warranty forecasting", "warranty analytics", "lab analytics"],
     name: "AI-Powered Analytics Dashboard",
+    result: {
+      value: "70%",
+      label: "less time spent processing, comparing, and analyzing lab results.",
+    },
     description:
-      "A Next.js dashboard that unifies laboratory data from IBM AS/400 and Microsoft Dynamics 365 through Azure services. It cut comparison, processing, and analysis time by 70%, while an ML model forecasts future warranty costs with under 8% error.",
+      "Built at Dometic, this Next.js dashboard puts lab records from IBM AS/400 and Microsoft Dynamics 365 into one comparison view on Azure. A model trained on historical data forecasts warranty costs with under 8% error.",
     link: null,
   },
   {
@@ -233,7 +241,7 @@ export const projectItems = [
     aliases: ["cryptex", "crypto forecasting", "market forecaster"],
     name: "CryptexLLM",
     description:
-      "A scalable crypto time-series forecasting pipeline using OHLCV data, patch-based tokenization, RevIN normalization, and a frozen LLM reprogramming head. Llama 3.1, Qwen2.5, Kronos, and custom CryptexLLM experiments reached 58% test directional accuracy and were validated with walk-forward evaluation.",
+      "Can a language model predict whether a cryptocurrency price will rise or fall? CryptexLLM groups price and trading-volume histories into patches for a frozen language model. Experiments with CryptexLLM, Llama 3.1, Qwen2.5, and Kronos reached 58% directional accuracy on test data using walk-forward evaluation.",
     link: null,
   },
   {
@@ -241,7 +249,7 @@ export const projectItems = [
     aliases: ["emotel", "motel management", "motel app"],
     name: "E-Motel",
     description:
-      "A full-stack motel management app running on AWS — MongoDB Atlas, Express, React, Node.js, JWT auth, and live Socket.IO updates — plus a chatbot that handles check-in and hands tasks off to staff.",
+      "E-Motel connects guest check-in with the front desk. A chatbot handles check-in and hands tasks to staff, while Socket.IO keeps the React interface up to date. The app runs on AWS with Node.js, Express, and MongoDB Atlas.",
     link: "https://e-motel-front-git-main-hetptl1433s-projects.vercel.app/",
     linkLabel: "Live Project",
   },
@@ -250,7 +258,7 @@ export const projectItems = [
     aliases: ["credit card fraud", "fraud transformer", "ft-transformer"],
     name: "Credit Card Fraud Detection Using Transformer",
     description:
-      "A PyTorch Transformer trained on 284,807 transactions where only 0.17% are fraudulent. The first version reached 0.9643 ROC-AUC, 0.8667 recall, and 0.9929 accuracy; a Feature-Gated FT-Transformer raised ROC-AUC to 0.9827 and cut test loss from 0.3360 to 0.2758.",
+      "Fraud accounted for just 0.17% of the 284,807 transactions in this dataset. Adding feature gates to a PyTorch Transformer improved its ability to rank fraudulent transactions above legitimate ones. Test ROC-AUC rose from 0.9643 to 0.9827, and test loss fell from 0.3360 to 0.2758.",
     additionalMetrics: {
       recall: 0.8667,
       accuracy: 0.9929,
@@ -262,7 +270,7 @@ export const projectItems = [
     aliases: ["real estate", "parcel management", "property map"],
     name: "Real-Estate Management",
     description:
-      "A parcel management app built with React, Mapbox GL, and GraphQL — land records on an interactive map, with search and filtering, and a far saner data layer than the ad-hoc REST calls it replaced. Not on the resume, but it earned its spot here.",
+      "A React app for finding and filtering land records on a Mapbox map. A GraphQL API replaced ad hoc REST calls so the interface can request the parcel data it needs.",
     link: "https://real-estate-olive-six.vercel.app/",
     linkLabel: "Live Project",
   },
@@ -408,10 +416,10 @@ export const appItems = [
 ];
 
 export const highlights = [
-  "Won the MACIA Hackathon after designing, building, and presenting a blockchain-based payment processing prototype for secure transaction handling and transparent verification.",
-  "CryptexLLM research manuscript in preparation on an LLM-powered time-series forecasting pipeline using OHLCV market data, RevIN normalization, and robustness evaluation across multiple training windows.",
+  "Won the MACIA Hackathon with a blockchain payments prototype that lets users verify transactions.",
+  "Preparing a CryptexLLM manuscript on how language models perform across different training windows for cryptocurrency forecasts.",
   "Completed AWS Cloud Practitioner Essentials (Cloud 101), covering cloud concepts, core AWS services, security, architecture, and pricing fundamentals.",
-  "Served as a Google Cloud (GCR) Student Facilitator, leading peer study sessions and supporting hands-on labs and learning paths.",
+  "Led peer study sessions and helped students complete hands-on labs as a Google Cloud Student Facilitator.",
 ];
 
 export const socialProfiles = [

@@ -29,14 +29,14 @@ const renderContent = {
   ),
   2: (
     <InfoBox
-      text="These days I'm building a Next.js and Azure AI analytics platform at Dometic while training time-series models at Illinois Tech — including Llama 3.1, Qwen2.5, Kronos, and CryptexLLM."
+      text="At Dometic, I build tools for comparing lab results. At Illinois Tech, I test how well language models can forecast prices."
       link="/about"
       btnText="About me"
     />
   ),
   3: (
     <InfoBox
-      text="I've built an AI analytics dashboard, the CryptexLLM market forecaster, a Transformer fraud detector, and the E-Motel operations platform."
+      text="My projects range from scheduling overnight EV charging to forecasting warranty costs and detecting credit card fraud."
       link="/projects"
       btnText="View projects"
     />

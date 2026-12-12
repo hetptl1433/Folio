@@ -1,27 +1,40 @@
 import CTA from "../components/CTA";
 import { projects } from "../constants";
 import { arrow } from "../assets/icons";
+import sparcController from "../assets/images/projects/sparc-controller.webp";
+import labAnalytics from "../assets/images/projects/lab-analytics.webp";
 import cryptexForecasting from "../assets/images/projects/cryptex-forecasting.webp";
 import fraudDetection from "../assets/images/projects/fraud-detection.webp";
 import realEstateMap from "../assets/images/projects/real-estate-map.webp";
 import eMotelOperations from "../assets/images/projects/e-motel-operations.webp";
 
 const projectImages = {
-  CryptexLLM: {
+  sparc: {
+    src: sparcController,
+    alt: "Touchscreen charging controller with the SPARC schedule and power display",
+    caption: "SPARC Lab controller concept from the project deck.",
+    fit: "object-contain bg-white",
+  },
+  "web-analytics-tool": {
+    src: labAnalytics,
+    alt: "A laptop showing a warranty forecast beside a data logger on a test bench",
+    caption: "Illustrative view of the lab analytics workflow.",
+  },
+  cryptexllm: {
     src: cryptexForecasting,
-    alt: "CryptexLLM cryptocurrency forecasting dashboard preview",
+    alt: "Illustration of market price charts on a workstation",
   },
-  "Credit Card Fraud Detection Using Transformer": {
+  "fraud-detection": {
     src: fraudDetection,
-    alt: "Credit Card Fraud Detection transformer analysis preview",
+    alt: "Illustration of a payment card beside a protective shield",
   },
-  "Real-Estate Management": {
+  "real-estate-management": {
     src: realEstateMap,
-    alt: "Real-Estate Management interactive property map preview",
+    alt: "Illustration of a tablet displaying a parcel map",
   },
-  "E-Motel": {
+  "e-motel": {
     src: eMotelOperations,
-    alt: "E-Motel operations and reservations dashboard preview",
+    alt: "Illustration of a laptop at a motel reception desk",
   },
 };
 
@@ -29,18 +42,17 @@ const ProjectRow = ({ project, position }) => {
   const projectNumber = String(position + 1).padStart(2, "0");
   const visualFirst = position % 2 === 0;
   const linkLabel = project.linkLabel || "View Project";
-  const projectImage = projectImages[project.name];
+  const projectImage = projectImages[project.slug];
 
   return (
     <li className="project-index-item">
       <article
         id={project.slug}
-        className={`project-entry reveal grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 gap-y-5 py-9 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-x-7 sm:py-12 lg:grid-cols-[4rem_minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-x-10 lg:py-14 ${
+        className={`project-entry reveal grid grid-cols-[1.8rem_minmax(0,1fr)] gap-x-3 gap-y-5 py-9 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-x-7 sm:py-12 lg:grid-cols-[4rem_minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-x-10 lg:py-14 ${
           position === 0
             ? "project-entry--featured rounded-[1.75rem] border border-blue-100 bg-white/[0.65] px-4 shadow-[0_24px_70px_-52px_rgba(0,114,255,0.8)] sm:px-6 lg:px-8"
             : "project-entry--standard border-t border-slate-200/80"
         }`}
-        style={{ transitionDelay: `${position * 90}ms` }}
       >
         <div className="project-number-rail row-span-2 flex h-full min-h-40 flex-col items-center lg:col-start-1 lg:row-start-1 lg:min-h-48">
           <span className="project-number font-poppins text-xl font-semibold tracking-tight text-blue-600 sm:text-2xl">
@@ -52,13 +64,9 @@ const ProjectRow = ({ project, position }) => {
           />
         </div>
 
-        <div
-          className={`project-visual col-start-2 row-start-1 aspect-[3/2] overflow-hidden rounded-2xl border border-blue-100/80 bg-gradient-to-br from-blue-50/80 via-white to-cyan-50/70 p-2 shadow-[0_24px_50px_-36px_rgba(8,109,245,0.6)] lg:row-start-1 ${
-            visualFirst ? "lg:col-start-2" : "lg:col-start-3"
-          }`}
-        >
-          {projectImage ? (
-            <picture className="block h-full w-full">
+        {projectImage && (
+          <figure className={`col-start-2 row-start-1 min-w-0 lg:row-start-1 ${visualFirst ? "lg:col-start-2" : "lg:col-start-3"}`}>
+            <div className="project-visual aspect-[3/2] overflow-hidden rounded-2xl border border-blue-100/80 bg-white p-2 shadow-[0_24px_50px_-36px_rgba(8,109,245,0.6)]">
               <img
                 src={projectImage.src}
                 alt={projectImage.alt}
@@ -66,32 +74,16 @@ const ProjectRow = ({ project, position }) => {
                 height="640"
                 loading={position === 0 ? "eager" : "lazy"}
                 decoding="async"
-                className="h-full w-full rounded-xl object-cover"
+                className={`h-full w-full rounded-xl ${projectImage.fit ?? "object-cover"}`}
               />
-            </picture>
-          ) : (
-            <div
-              aria-hidden="true"
-              className="flex h-full w-full items-center justify-center rounded-xl bg-gradient-to-br from-[#086df5] via-[#2b8ef7] to-[#08bff6]"
-            >
-              <svg
-                viewBox="0 0 96 64"
-                className="h-3/5 w-auto text-white"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              >
-                <path d="M10 56h76" opacity="0.9" />
-                <rect x="16" y="36" width="11" height="20" rx="2" fill="currentColor" stroke="none" opacity="0.55" />
-                <rect x="34" y="28" width="11" height="28" rx="2" fill="currentColor" stroke="none" opacity="0.75" />
-                <rect x="52" y="20" width="11" height="36" rx="2" fill="currentColor" stroke="none" opacity="0.9" />
-                <rect x="70" y="12" width="11" height="44" rx="2" fill="currentColor" stroke="none" />
-                <path d="M16 30c12-4 20-10 30-14 10-4 20-6 34-4" strokeDasharray="1 6" strokeWidth="3" />
-              </svg>
             </div>
-          )}
-        </div>
+            {projectImage.caption && (
+              <figcaption className="mt-2 px-1 text-xs leading-5 text-slate-600">
+                {projectImage.caption}
+              </figcaption>
+            )}
+          </figure>
+        )}
 
         <div
           className={`project-copy col-start-2 row-start-2 flex min-w-0 flex-col justify-center lg:row-start-1 ${
@@ -105,7 +97,14 @@ const ProjectRow = ({ project, position }) => {
             {project.description}
           </p>
 
-          {project.link ? (
+          {project.result && (
+            <p className="mt-5 max-w-prose border-l-2 border-blue-300 pl-3.5 text-sm leading-6 text-slate-700">
+              <strong className="font-poppins text-lg font-semibold text-blue-700">{project.result.value}</strong>{" "}
+              {project.result.label}
+            </p>
+          )}
+
+          {project.link && (
             <a
               href={project.link}
               target="_blank"
@@ -122,10 +121,6 @@ const ProjectRow = ({ project, position }) => {
                 className="project-link-arrow h-4 w-4 object-contain transition-transform duration-300 group-hover:translate-x-1"
               />
             </a>
-          ) : (
-            <p className="project-availability mt-5 text-sm font-medium leading-6 text-slate-400">
-              No public demo for this one — but I&apos;m happy to walk you through it.
-            </p>
           )}
         </div>
       </article>
@@ -144,9 +139,8 @@ export const Projects = () => {
           </h1>
 
           <p className="project-intro-copy mt-4 max-w-3xl text-base leading-7 text-slate-500 reveal sm:text-lg sm:leading-8">
-            Current work and selected projects — from Azure-backed AI analytics
-            and multi-model forecasting to fraud detection and apps people run
-            their day on.
+            A smart EV charger, a lab analytics dashboard, and research on
+            forecasting and fraud detection. Browse the builds and their results.
           </p>
         </div>
 
@@ -156,7 +150,7 @@ export const Projects = () => {
           <span className="absolute right-[31%] top-[31%] h-32 w-40 -rotate-6 rounded-[1.6rem] border border-blue-300/70 bg-blue-100/30 shadow-[0_28px_60px_-38px_rgba(8,109,245,0.55)]" />
           <picture className="absolute right-[23%] top-[27%] block aspect-[3/2] w-48 rotate-2 overflow-hidden rounded-[1.5rem] border-4 border-white/90 bg-white shadow-[0_22px_48px_-30px_rgba(8,109,245,0.5)]">
             <img
-              src={projectImages.CryptexLLM.src}
+              src={projectImages.sparc.src}
               alt=""
               width="960"
               height="640"

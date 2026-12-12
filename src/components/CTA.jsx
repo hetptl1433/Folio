@@ -14,8 +14,7 @@ const CTA = () => {
 
       <div className="min-w-0 flex-1 max-md:text-center">
         <p className="cta-text !text-white">
-          Have a project in mind? <br className="hidden sm:block" />
-          Let’s build something together!
+          Want to talk through a project?
         </p>
       </div>
 
@@ -23,7 +22,7 @@ const CTA = () => {
         to="/contact"
         className="cta-link magnetic inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-full border border-sky-300/40 bg-white px-6 py-3 font-poppins text-sm font-semibold text-[#071b42] shadow-[0_14px_34px_-18px_rgba(56,189,248,0.9)] transition hover:-translate-y-1 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/40"
       >
-        Contact
+        Get in touch
         <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M4 10h12m-4.5-4.5L16 10l-4.5 4.5" />
         </svg>

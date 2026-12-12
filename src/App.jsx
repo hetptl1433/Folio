@@ -11,6 +11,8 @@ import { BirdChat } from "./components/BirdChat";
 import Footer from "./components/Footer";
 import { Fx } from "./components/Fx";
 import { Navbar } from "./components/Navbar";
+import { HomePoster } from "./components/HomePoster";
+import { appItems } from "./data/portfolio";
 
 const Home = lazy(() =>
   import("./pages/Home").then((module) => ({ default: module.Home }))
@@ -31,19 +33,28 @@ const Contact = lazy(() =>
   import("./pages/Contact").then((module) => ({ default: module.Contact }))
 );
 
-const RouteFallback = () => (
-  <div
-    className="grid min-h-screen place-items-center text-sm font-medium text-blue-900/60"
-    role="status"
-  >
-    Loading portfolio…
-  </div>
-);
+const RouteFallback = () => {
+  const { pathname } = useLocation();
+  if (pathname === "/") {
+    return <div className="relative h-[100dvh]" role="status" aria-label="Loading island"><HomePoster /></div>;
+  }
+  return <div className="grid min-h-screen place-items-center text-sm font-medium text-blue-900/60" role="status">Loading portfolio…</div>;
+};
+
+const pageTitles = {
+  "/": "Het Patel — Software & AI Engineer",
+  "/about": "About Het Patel",
+  "/projects": "Projects | Het Patel",
+  "/apps": "Free App Downloads | Het Patel",
+  "/contact": "Contact Het Patel",
+  ...Object.fromEntries(appItems.map((app) => [`/apps/${app.slug}`, app.searchTitle])),
+};
 
 const ScrollToLocation = () => {
   const { pathname, hash, key } = useLocation();
 
   useEffect(() => {
+    document.title = pageTitles[pathname.replace(/\/$/, "") || "/"] || pageTitles["/"];
     const frame = window.requestAnimationFrame(() => {
       const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "auto"
@@ -124,6 +135,7 @@ const SiteContent = () => {
     <main className="relative">
       <Navbar />
       <Suspense fallback={<RouteFallback />}>
+        <ScrollToLocation />
         <Routes>
           <Route
             path="/"
@@ -186,7 +198,6 @@ export const App = () => {
       <SiteBackdrop />
 
       <Fx />
-      <ScrollToLocation />
 
       <SiteContent />
       <Analytics />

@@ -44,7 +44,9 @@ export const Fx = () => {
           const r = el.getBoundingClientRect();
           const x = e.clientX - (r.left + r.width / 2);
           const y = e.clientY - (r.top + r.height / 2);
-          el.style.transform = `translate(${x * 0.3}px, ${y * 0.45}px)`;
+          const shiftX = Math.max(-3, Math.min(3, x * 0.1));
+          const shiftY = Math.max(-2, Math.min(2, y * 0.12));
+          el.style.transform = `translate(${shiftX}px, ${shiftY}px)`;
         };
         const leave = () => {
           el.style.transform = "";

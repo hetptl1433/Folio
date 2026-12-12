@@ -7,9 +7,15 @@ export const Sky = ({ isRotating, reducedMotion = false }) => {
   const { scene } = useGLTF(skyScene)
   const skyRef = useRef()
 
+  const speed = useRef(0)
   useFrame((_, delta) => {
-    if (isRotating && !reducedMotion)
-    skyRef.current.rotation.y += 0.15 * delta
+    if (reducedMotion) {
+      speed.current = 0
+      return
+    }
+    const dt = Math.min(delta, 0.08)
+    speed.current += ((isRotating ? 0.15 : 0) - speed.current) * (1 - Math.exp(-7 * dt))
+    skyRef.current.rotation.y += speed.current * dt
   })
   return (
     <mesh ref={skyRef}>

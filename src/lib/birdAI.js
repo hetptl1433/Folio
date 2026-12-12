@@ -398,7 +398,7 @@ export function trustedPortfolioReply(message, currentPath = "/") {
       ? `He is pursuing a ${currentEducation.degree} at ${currentEducation.school} (${currentEducation.date}).`
       : "";
 
-    return `${profile.name} is a ${profile.headline}. ${educationSummary} ${evidence} ${profile.opportunities} [[link:resume.download]]`;
+    return `${profile.name} is a ${profile.headline}. ${educationSummary} ${evidence} Het says, “${profile.opportunities}” [[link:resume.download]]`;
   }
 
   if (PHONE_QUERY.test(message)) {
@@ -491,11 +491,11 @@ const FALLBACKS = [
     reply: `Reach Het through the Contact page, call ${contactDetails.phoneDisplay}, email ${contactDetails.email}, or visit ${socialProfiles
       .filter((item) => item.link.startsWith("http"))
       .map((item) => `${item.name}: ${item.link}`)
-      .join("; ")}. ${profile.opportunities} [[link:contact.options]]`,
+      .join("; ")}. Het says, “${profile.opportunities}” [[link:contact.options]]`,
   },
   {
     test: /(who|about|yourself|het|tell me)/i,
-    reply: `${profile.name} is a ${profile.headline}. ${profile.summary[0]} Want to hear about his projects, skills, or experience? [[link:about.bio]]`,
+    reply: `In Het’s words, “${profile.summary[0]}” Want to hear about his projects, skills, or experience? [[link:about.bio]]`,
   },
   {
     test: /(award|hackathon|publication|paper|cert|macia)/i,
@@ -513,7 +513,8 @@ function localEntityReply(message) {
     const availability = wantsDemo && !project.link
       ? " There isn't a public demo for this one yet."
       : "";
-    return `${project.name}: ${project.description}${availability} [[link:${destinationId}]]`;
+    const result = project.result ? ` ${project.result.value} ${project.result.label}` : "";
+    return `${project.name}: ${project.description}${result}${availability} [[link:${destinationId}]]`;
   }
 
   const app = findAppMatch(message);
